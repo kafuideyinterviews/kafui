@@ -18,6 +18,7 @@ import ReadingProgressBar from '@/components/interview/ReadingProgressBar'
 import InterviewCardComponent from '@/components/interview/InterviewCard'
 import ShareButtons from '@/components/interview/ShareButtons'
 import ViewTracker from '@/components/ui/ViewTracker'
+import { BASE_KEYWORDS } from '@/lib/seo'
 
 export const revalidate = 60
 
@@ -49,9 +50,21 @@ export async function generateMetadata({
 
   const pageUrl = `${SITE_URL}/interviews/${slug}`
 
+  // Build keywords: BASE_KEYWORDS + guest + guestTitle + category + tags
+  const keywords: string[] = [
+    ...BASE_KEYWORDS,
+    interview.guest,
+    ...(interview.guestTitle ? [interview.guestTitle] : []),
+    ...(interview.category ? [interview.category, `${interview.category} interview Ghana`] : []),
+    ...(interview.tags ?? []),
+    `${interview.guest} interview`,
+    `Kafui Dey ${interview.guest}`,
+  ]
+
   return {
     title:       `${interview.seoTitle ?? interview.title}`,
     description: interview.seoDescription ?? interview.excerpt,
+    keywords,
     openGraph: {
       title:         interview.title,
       description:   interview.excerpt,

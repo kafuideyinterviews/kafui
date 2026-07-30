@@ -9,6 +9,7 @@ import BlogCard from '@/components/blog/BlogCard'
 import ShareButtons from '@/components/interview/ShareButtons'
 import ViewTracker from '@/components/ui/ViewTracker'
 import Link from 'next/link'
+import { BASE_KEYWORDS } from '@/lib/seo'
 
 export const revalidate = 60
 
@@ -62,7 +63,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title:       title,
     description,
-    keywords:    blog.seoKeywords,
+    keywords: [
+      ...BASE_KEYWORDS,
+      ...(blog.seoKeywords ?? []),
+      ...(blog.tags ?? []),
+      ...(blog.category ? [blog.category, `${blog.category} Ghana`] : []),
+    ],
 
     // ── Open Graph (Facebook, WhatsApp, LinkedIn) ────────────────────────────
     openGraph: {

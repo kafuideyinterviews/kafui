@@ -5,28 +5,28 @@ import { urlFor } from '@/sanity/lib/image'
 import { testimonialsQuery, type Testimonial } from '@/sanity/lib/queries'
 import YouTubeEmbed from '@/components/interview/YouTubeEmbed'
 
+import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
+
+const seo = PAGE_SEO.testimonials
+
 export const metadata: Metadata = {
-  title: 'Testimonials',
-  description:
-    'Hear what guests, colleagues, and viewers say about their experience with Kafui Dey.',
-  keywords: [
-    'Kafui Dey Interviews', 'Kafui Dey', 'guest testimonials', 'interview feedback',
-    'media reviews', 'broadcast endorsements',
-  ],
-  alternates: { canonical: 'https://kafuideyinterviews.com/testimonials' },
+  title: seo.title,
+  description: seo.description,
+  keywords: seo.keywords,
+  alternates: { canonical: seo.canonical },
   openGraph: {
-    title: 'Testimonials',
-    description: 'Words from guests, colleagues, and viewers.',
-    url:      'https://kafuideyinterviews.com/testimonials',
-    siteName: 'Kafui Dey Interviews',
-    images:   [{ url: 'https://kafuideyinterviews.com/og-default.jpg', width: 1200, height: 630 }],
+    title:    seo.title,
+    description: seo.description,
+    url:      seo.canonical,
+    siteName: SITE_NAME,
+    images:   [{ url: OG_IMAGE, width: 1200, height: 630 }],
     type:     'website',
   },
   twitter: {
     card:        'summary_large_image',
-    title:       'Testimonials — Kafui Dey',
-    description: 'Words from guests, colleagues, and viewers.',
-    images:      ['https://kafuideyinterviews.com/og-default.jpg'],
+    title:       `${seo.title} — Kafui Dey`,
+    description: seo.description,
+    images:      [OG_IMAGE],
   },
 }
 

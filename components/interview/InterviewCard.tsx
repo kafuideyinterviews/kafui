@@ -137,97 +137,56 @@ export default function InterviewCardComponent({ interview, priority, featured }
     )
   }
 
-  // ── Standard grid card ─────────────────────────────────────────────────────
-  const imgUrl = urlFor(coverImage).width(720).height(480).quality(80).url()
+  // ── Standard grid card (compact 3news style) ──────────────────────────────
+  const imgUrl = `${coverImage.asset.url}?w=640&h=360&fit=crop&auto=format`
 
   return (
     <article className="group flex flex-col">
       {/* Thumbnail */}
-      <Link href={`/interviews/${slug.current}`} className="block overflow-hidden rounded-sm">
-        <div className="relative aspect-[3/2] w-full overflow-hidden bg-navy/10">
+      <Link href={`/interviews/${slug.current}`} className="relative block overflow-hidden mb-3">
+        <div className="relative aspect-video w-full overflow-hidden bg-muted">
           <Image
             src={imgUrl}
             alt={coverImage.alt}
             fill
-            className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             priority={priority}
             placeholder="blur"
             blurDataURL={coverImage?.asset?.metadata?.lqip ?? ''}
           />
+          {/* Category pill */}
+          {category && (
+            <span className="absolute left-0 top-0 bg-gold px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-widest text-navy">
+              {category}
+            </span>
+          )}
           {isPatreonOnly && (
-            <div className="absolute top-3 right-3 rounded-sm bg-gold px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-navy">
+            <span className="absolute right-2 top-2 rounded-sm bg-navy/80 px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-gold backdrop-blur-sm">
               Members
-            </div>
+            </span>
           )}
           {duration && (
-            <div className="absolute bottom-3 left-3 rounded-sm bg-black/60 px-2 py-0.5 font-sans text-xs text-white backdrop-blur-sm">
+            <span className="absolute bottom-2 left-2 rounded-sm bg-black/60 px-2 py-0.5 font-sans text-[10px] text-white backdrop-blur-sm">
               {duration}
-            </div>
+            </span>
           )}
         </div>
       </Link>
 
-      {/* Meta */}
-      <div className="mt-4 flex flex-col flex-1">
-        {category && (
-          <div className="mb-2">
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-gold">
-              {category}
-            </span>
-          </div>
-        )}
+      {/* Title */}
+      <Link href={`/interviews/${slug.current}`}>
+        <h2 className="font-sans text-sm font-bold leading-snug text-foreground line-clamp-2 transition-colors group-hover:text-gold">
+          {title}
+        </h2>
+      </Link>
 
-        <Link href={`/interviews/${slug.current}`}>
-          <h2 className="font-serif text-xl italic leading-snug text-navy dark:text-cream transition-colors group-hover:text-gold">
-            {title}
-          </h2>
-        </Link>
+      {/* Meta row */}
+      <div className="mt-auto flex items-center gap-2 pt-1.5 font-sans text-[11px] text-muted">
+        <span className="font-semibold">{guest}</span>
+        <span className="text-border">·</span>
+        <time dateTime={publishedAt}>{formatDate(publishedAt)}</time>
 
-        <p className="mt-1 font-sans text-sm font-semibold uppercase tracking-wider text-muted">
-          {guest}
-          {guestTitle && <span className="font-normal normal-case tracking-normal"> — {guestTitle}</span>}
-        </p>
-
-        <p className="mt-3 font-sans text-sm leading-relaxed text-foreground/70 line-clamp-3 flex-1">
-          {excerpt}
-        </p>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-          <time className="font-sans text-xs text-muted" dateTime={publishedAt}>
-            {formatDate(publishedAt)}
-          </time>
-          <div className="flex items-center gap-2">
-            {youtubeLink && (
-              <a
-                href={youtubeLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#FF0000] hover:opacity-70 transition-opacity"
-                aria-label="Watch on YouTube"
-              >
-                <YouTubeIcon />
-              </a>
-            )}
-            {spotifyLink && (
-              <a
-                href={spotifyLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#1DB954] hover:opacity-70 transition-opacity"
-                aria-label="Listen on Spotify"
-              >
-                <SpotifyIcon />
-              </a>
-            )}
-            <Link
-              href={`/interviews/${slug.current}`}
-              className="font-sans text-xs font-semibold uppercase tracking-widest text-gold hover:text-gold/70 transition-colors"
-            >
-              Read Story →
-            </Link>
-          </div>
-        </div>
       </div>
     </article>
   )

@@ -38,7 +38,7 @@ export const interviewsListQuery = groq`
   }
 `
 export const mostPopularInterviewsQuery = groq`
-  *[_type == "interview"] | order(coalesce(views, 0) desc) [0..4] {
+  *[_type == "interview"] | order(coalesce(views, 0) desc) [0..9] {
     _id, title, slug, guest, publishedAt, views, category,
     ${coverImageFragment},
   }
@@ -117,7 +117,7 @@ export const milestonesQuery = groq`
 
 // ── Blog queries ──────────────────────────────────────────────────────────────
 export const mostPopularBlogsQuery = groq`
-  *[_type == "blog"] | order(coalesce(views, 0) desc) [0..4] {
+  *[_type == "blog"] | order(coalesce(views, 0) desc) [0..9] {
     _id, title, slug, publishedAt, views, category, author,
     ${coverImageFragment},
   }

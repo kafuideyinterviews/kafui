@@ -4,28 +4,28 @@ import { urlFor } from '@/sanity/lib/image'
 import { galleryQuery, type GalleryCategory } from '@/sanity/lib/queries'
 import GalleryGrid from '@/components/gallery/GalleryGrid'
 
+import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
+
+const seo = PAGE_SEO.gallery
+
 export const metadata: Metadata = {
-  title: 'Gallery',
-  description:
-    "A visual chronicle of Kafui Dey's career — from the studio to the field, across two decades of Ghanaian broadcasting.",
-  keywords: [
-    'Kafui Dey Interviews', 'Kafui Dey', 'photo gallery', 'Ghanaian broadcasting',
-    'media archive', 'visual stories',
-  ],
-  alternates: { canonical: 'https://kafuideyinterviews.com/gallery' },
+  title: seo.title,
+  description: seo.description,
+  keywords: seo.keywords,
+  alternates: { canonical: seo.canonical },
   openGraph: {
-    title: 'Gallery',
-    description: "A visual chronicle of Kafui Dey's career across two decades.",
-    url:      'https://kafuideyinterviews.com/gallery',
-    siteName: 'Kafui Dey Interviews',
-    images:   [{ url: 'https://kafuideyinterviews.com/og-default.jpg', width: 1200, height: 630 }],
+    title:    seo.title,
+    description: seo.description,
+    url:      seo.canonical,
+    siteName: SITE_NAME,
+    images:   [{ url: OG_IMAGE, width: 1200, height: 630 }],
     type:     'website',
   },
   twitter: {
     card:        'summary_large_image',
-    title:       'Gallery',
-    description: "A visual chronicle of Kafui Dey's career.",
-    images:      ['https://kafuideyinterviews.com/og-default.jpg'],
+    title:       seo.title,
+    description: seo.description,
+    images:      [OG_IMAGE],
   },
 }
 

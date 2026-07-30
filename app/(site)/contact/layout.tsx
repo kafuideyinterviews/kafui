@@ -1,27 +1,26 @@
 import type { Metadata } from 'next'
+import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
+
+const seo = PAGE_SEO.contact
 
 export const metadata: Metadata = {
-  title: 'Contact',
-  description:
-    'Get in touch with Kafui Dey — for media enquiries, interview requests, collaborations, or general correspondence.',
-  keywords: [
-    'Kafui Dey Interviews', 'Kafui Dey', 'contact Kafui Dey', 'media enquiries',
-    'interview requests', 'press contact', 'collaboration enquiries',
-  ],
-  alternates: { canonical: 'https://kafuideyinterviews.com/contact' },
+  title: seo.title,
+  description: seo.description,
+  keywords: seo.keywords,
+  alternates: { canonical: seo.canonical },
   openGraph: {
-    title:       'Contact — Kafui Dey',
-    description: 'Media enquiries, interview requests, and collaborations.',
-    url:         'https://kafuideyinterviews.com/contact',
-    siteName:    'Kafui Dey Interviews',
-    images:      [{ url: 'https://kafuideyinterviews.com/og-default.jpg', width: 1200, height: 630 }],
+    title:       `${seo.title} — Kafui Dey`,
+    description: seo.description,
+    url:         seo.canonical,
+    siteName:    SITE_NAME,
+    images:      [{ url: OG_IMAGE, width: 1200, height: 630 }],
     type:        'website',
   },
   twitter: {
     card:        'summary_large_image',
-    title:       'Contact — Kafui Dey',
-    description: 'Media enquiries, interview requests, and collaborations.',
-    images:      ['https://kafuideyinterviews.com/og-default.jpg'],
+    title:       `${seo.title} — Kafui Dey`,
+    description: seo.description,
+    images:      [OG_IMAGE],
   },
 }
 

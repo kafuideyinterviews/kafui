@@ -20,14 +20,12 @@ import YouTubeSection from '@/components/home/YouTubeSection'
 import PatreonWidget from '@/components/home/PatreonWidget'
 import BlogCard from '@/components/blog/BlogCard'
 
+import { PAGE_SEO } from '@/lib/seo'
+
 export const metadata: Metadata = {
-  title: 'Kafui Dey — Conversations That Matter',
-  description:
-    "In-depth interviews with Ghana's most compelling voices in politics, entertainment, business, and culture.",
-  keywords: [
-    'Kafui Dey Interviews', 'Kafui Dey', 'Ghana interviews', 'longform journalism',
-    'African media', 'broadcast journalism', 'Joy FM', 'TV3 Ghana',
-  ],
+  title: PAGE_SEO.home.title,
+  description: PAGE_SEO.home.description,
+  keywords: PAGE_SEO.home.keywords,
 }
 
 export const revalidate = 60

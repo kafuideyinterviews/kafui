@@ -6,21 +6,21 @@ import { interviewsListQuery, type InterviewCard } from '@/sanity/lib/queries'
 import InterviewCardComponent from '@/components/interview/InterviewCard'
 import type { PatreonTier } from '@/types'
 
+import { PAGE_SEO, SITE_NAME } from '@/lib/seo'
+
+const seo = PAGE_SEO.members
+
 export const metadata: Metadata = {
-  title: 'Members',
-  description:
-    'Exclusive interviews and content for Patreon members. Join to unlock full archives, unedited transcripts, and early access.',
-  keywords: [
-    'Kafui Dey Interviews', 'Kafui Dey', 'Patreon members', 'exclusive interviews',
-    'behind the scenes', 'member benefits', 'premium content',
-  ],
-  alternates: { canonical: 'https://kafuideyinterviews.com/members' },
+  title: seo.title,
+  description: seo.description,
+  keywords: seo.keywords,
+  alternates: { canonical: seo.canonical },
   robots: { index: false, follow: false },
   openGraph: {
-    title:       'Members',
-    description: 'Exclusive content for Patreon members.',
-    url:         'https://kafuideyinterviews.com/members',
-    siteName:    'Kafui Dey Interviews',
+    title:       seo.title,
+    description: seo.description,
+    url:         seo.canonical,
+    siteName:    SITE_NAME,
     type:        'website',
   },
 }

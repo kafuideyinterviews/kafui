@@ -11,29 +11,28 @@ import {
   type Milestone,
 } from '@/sanity/lib/queries'
 
+import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
+
+const seo = PAGE_SEO.about
+
 export const metadata: Metadata = {
-  title: 'About',
-  description:
-    'Learn about Kafui Dey — veteran Ghanaian journalist, broadcaster, and interviewer with over three decades in media.',
-  keywords: [
-    'Kafui Dey', 'about Kafui Dey', 'Kafui Dey Interviews','Ghanaian journalist', 'Ghana broadcaster',
-    'Joy FM', 'TV3 Ghana', 'GTV Ghana', 'African journalist', 'Kafui Dey biography',
-    'Ghana media personality', 'Accra journalist', 'Kafui Dey interviews',
-  ],
-  alternates: { canonical: 'https://kafuideyinterviews.com/about' },
+  title: seo.title,
+  description: seo.description,
+  keywords: seo.keywords,
+  alternates: { canonical: seo.canonical },
   openGraph: {
     title:       'About Kafui Dey',
-    description: 'Veteran Ghanaian journalist, broadcaster, and interviewer.',
-    url:         'https://kafuideyinterviews.com/about',
-    siteName:    'Kafui Dey Interviews',
-    images:      [{ url: 'https://kafuideyinterviews.com/og-default.jpg', width: 1200, height: 630 }],
+    description: seo.description,
+    url:         seo.canonical,
+    siteName:    SITE_NAME,
+    images:      [{ url: OG_IMAGE, width: 1200, height: 630 }],
     type:        'profile',
   },
   twitter: {
     card:        'summary_large_image',
     title:       'About Kafui Dey',
-    description: 'Veteran Ghanaian journalist, broadcaster, and interviewer.',
-    images:      ['https://kafuideyinterviews.com/og-default.jpg'],
+    description: seo.description,
+    images:      [OG_IMAGE],
   },
 }
 

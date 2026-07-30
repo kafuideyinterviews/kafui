@@ -20,10 +20,8 @@ interface PopularSidebarProps {
   heading?: string
 }
 
-function formatViews(n?: number): string {
-  if (!n) return 'New'
-  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k views`
-  return `${n} views`
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 }
 
 export default function PopularSidebar({
@@ -60,7 +58,7 @@ export default function PopularSidebar({
                 </Link>
                 <span className="font-sans text-[10px] text-muted">
                   {item.category && <span className="text-gold">{item.category} · </span>}
-                  {formatViews(item.views)}
+                  {formatDate(item.publishedAt)}
                 </span>
               </div>
             </li>

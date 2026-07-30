@@ -119,13 +119,13 @@ export default function Footer() {
           <p className="text-center font-sans text-sm text-white/30 sm:text-left">
             &copy; {year} Kafui Dey. All rights reserved.
           </p>
-          <p className="text-center font-sans text-sm text-white/20 sm:text-left">
+          <p className="text-center font-sans text-sm text-white/50 sm:text-left">
             Website Developed & Designed by{' '}
             <a
               href="https://celestialwebsolutions.net"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white/30 transition-colors hover:text-white/50"
+              className="text-white/70 transition-colors hover:text-white"
             >
               Celestial Web Solutions
             </a>
