@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 }
 export const revalidate = 60
 const CATEGORY_ORDER = [
-  'General', 'Politics', 'Entertainment', 'Business', 'Culture',
+  'General', 'Politics', 'Education', 'Entertainment', 'Business', 'Culture',
   'Sports', 'Media', 'Music', 'Film', 'Philanthropy', 'Health',
 ]
 export default async function BlogPage({
