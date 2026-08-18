@@ -63,6 +63,7 @@ export const blogSchema = defineType({
         list: [
           { title: 'General',       value: 'General' },
           { title: 'Politics',      value: 'Politics' },
+          { title: 'Education',      value: 'Education'},
           { title: 'Entertainment', value: 'Entertainment' },
           { title: 'Business',      value: 'Business' },
           { title: 'Culture',       value: 'Culture' },
