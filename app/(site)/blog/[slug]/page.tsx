@@ -8,6 +8,7 @@ import BlogDetailRenderer from '@/components/blog/BlogDetailRenderer'
 import BlogCard from '@/components/blog/BlogCard'
 import ShareButtons from '@/components/interview/ShareButtons'
 import ViewTracker from '@/components/ui/ViewTracker'
+import ApplePodcastsIcon from '@/components/icons/ApplePodcastsIcon'
 import Link from 'next/link'
 import { BASE_KEYWORDS } from '@/lib/seo'
 
@@ -209,9 +210,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-sm bg-[#872EC4] px-4 py-2 font-sans text-sm font-semibold text-white transition-colors hover:bg-[#6d24a0]"
                   >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 3.6a2.4 2.4 0 110 4.8 2.4 2.4 0 010-4.8zM8.1 18.15c.54 1.62 2.16 2.85 3.9 2.85s3.36-1.23 3.9-2.85c.18-.54-.18-1.05-.72-1.05H8.82c-.54 0-.9.51-.72 1.05zm8.04-4.8c-.36.54-1.08.72-1.62.36-1.8-1.08-3.96-1.62-6.12-1.26-.72.09-1.26-.45-1.35-1.08-.09-.63.45-1.26 1.08-1.35 2.88-.45 5.76.27 8.1 1.71.54.36.72 1.08.36 1.62h-.45z" />
-                    </svg>
+                    <ApplePodcastsIcon size={16} className="w-4 h-4" />
                     Listen on Apple Podcasts
                   </a>
                 )}

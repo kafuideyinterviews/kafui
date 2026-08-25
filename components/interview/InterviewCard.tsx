@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { urlFor } from '@/sanity/lib/image'
 import type { InterviewCard } from '@/sanity/lib/queries'
+import ApplePodcastsIcon from '@/components/icons/ApplePodcastsIcon'
 
 interface InterviewCardProps {
   interview: InterviewCard
@@ -34,14 +35,6 @@ function SpotifyIcon() {
   )
 }
 
-// Apple Podcasts logo (purple)
-function ApplePodcastsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
-      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 3.6a2.4 2.4 0 110 4.8 2.4 2.4 0 010-4.8zM8.1 18.15c.54 1.62 2.16 2.85 3.9 2.85s3.36-1.23 3.9-2.85c.18-.54-.18-1.05-.72-1.05H8.82c-.54 0-.9.51-.72 1.05zm8.04-4.8c-.36.54-1.08.72-1.62.36-1.8-1.08-3.96-1.62-6.12-1.26-.72.09-1.26-.45-1.35-1.08-.09-.63.45-1.26 1.08-1.35 2.88-.45 5.76.27 8.1 1.71.54.36.72 1.08.36 1.62h-.45z" />
-    </svg>
-  )
-}
 
 export default function InterviewCardComponent({ interview, priority, featured }: InterviewCardProps) {
   const { title, guest, guestTitle, excerpt, slug, coverImage, publishedAt, category, tags, isPatreonOnly, duration, youtubeUrl, youtubeId, spotifyEpisodeId, applePodcastUrl } = interview
@@ -141,7 +134,7 @@ export default function InterviewCardComponent({ interview, priority, featured }
                   className="flex items-center gap-1.5 rounded-sm border border-border px-3 py-1.5 font-sans text-xs font-semibold text-[#872EC4] hover:border-[#872EC4]/40 hover:bg-[#872EC4]/5 transition-colors"
                   aria-label="Listen on Apple Podcasts"
                 >
-                  <ApplePodcastsIcon />
+                  <ApplePodcastsIcon size={16} className="w-4 h-4" />
                   Apple
                 </a>
               )}
