@@ -63,7 +63,7 @@ export const blogSchema = defineType({
         list: [
           { title: 'General',       value: 'General' },
           { title: 'Politics',      value: 'Politics' },
-          { title: 'Education',      value: 'Education'},
+          { title: 'Education',     value: 'Education' },
           { title: 'Entertainment', value: 'Entertainment' },
           { title: 'Business',      value: 'Business' },
           { title: 'Culture',       value: 'Culture' },
@@ -174,6 +174,13 @@ export const blogSchema = defineType({
       type: 'url',
       group: 'links',
       description: 'Spotify podcast/episode link related to this story',
+    }),
+    defineField({
+      name: 'applePodcastUrl',
+      title: 'Apple Podcasts Link',
+      type: 'url',
+      group: 'links',
+      description: 'Apple Podcasts episode or show link related to this story',
     }),
     defineField({
       name: 'interviewPageUrl',

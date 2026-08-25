@@ -267,6 +267,43 @@ export default async function InterviewStoryPage({
             </section>
           )}
 
+          {/* Listen links */}
+          {(interview.applePodcastUrl || interview.spotifyEpisodeId) && (
+            <section className="py-4">
+              <p className="mb-4 font-sans text-xs font-semibold uppercase tracking-widest text-muted">
+                Listen to the Interview
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {interview.applePodcastUrl && (
+                  <a
+                    href={interview.applePodcastUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-sm bg-[#872EC4] px-4 py-2 font-sans text-sm font-semibold text-white transition-colors hover:bg-[#6d24a0]"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 3.6a2.4 2.4 0 110 4.8 2.4 2.4 0 010-4.8zM8.1 18.15c.54 1.62 2.16 2.85 3.9 2.85s3.36-1.23 3.9-2.85c.18-.54-.18-1.05-.72-1.05H8.82c-.54 0-.9.51-.72 1.05zm8.04-4.8c-.36.54-1.08.72-1.62.36-1.8-1.08-3.96-1.62-6.12-1.26-.72.09-1.26-.45-1.35-1.08-.09-.63.45-1.26 1.08-1.35 2.88-.45 5.76.27 8.1 1.71.54.36.72 1.08.36 1.62h-.45z" />
+                    </svg>
+                    Listen on Apple Podcasts
+                  </a>
+                )}
+                {interview.spotifyEpisodeId && (
+                  <a
+                    href={`https://open.spotify.com/episode/${interview.spotifyEpisodeId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-sm bg-green-600 px-4 py-2 font-sans text-sm font-semibold text-white transition-colors hover:bg-green-700"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.491 17.412c-.237.386-.738.508-1.124.271-3.077-1.884-6.925-2.305-11.44-1.26-.424.089-.848-.133-.942-.561-.089-.424.133-.848.561-.942 4.882-1.133 8.941.722 12.184 2.577.386.236.507.737.27 1.123l-.509.792zm1.468-3.267c-.301.49-.937.644-1.428.341-3.519-2.165-8.875-2.789-13.031-1.529-.547.164-1.125-.129-1.293-.676-.163-.547.129-1.125.676-1.293 4.789-1.44 10.584.752 14.514 2.847.491.303.644.937.341 1.428l-.779 1.282zm.126-3.403c-4.221-2.508-11.195-2.738-15.226-1.514-.655.198-1.345-.156-1.542-.81-.196-.655.156-1.345.81-1.542 4.632-1.398 12.075-1.133 16.818 1.75.59.35.777 1.126.426 1.716l-.486.8c-.35.59-1.126.777-1.716.426l.486-.8-.284-.426z" />
+                    </svg>
+                    Listen on Spotify
+                  </a>
+                )}
+              </div>
+            </section>
+          )}
+
           {/* Story body divider */}
           <div className="flex items-center gap-5 pb-2 pt-4">
             <div className="h-px flex-1 bg-border" />

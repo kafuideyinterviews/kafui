@@ -103,6 +103,7 @@ export const siteSettingsSchema = defineType({
     defineField({ name: 'patreonUrl',        title: 'Patreon Page URL',     type: 'url', initialValue: 'https://patreon.com/KafuiDey?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_fan&utm_content=copyLink' }),
     defineField({ name: 'youtubeChannelUrl', title: 'YouTube Channel URL',  type: 'url' }),
     defineField({ name: 'spotifyUrl',        title: 'Spotify Show URL',     type: 'url' }),
+    defineField({ name: 'applePodcastUrl',   title: 'Apple Podcasts URL',   type: 'url', initialValue: 'https://podcasts.apple.com/gh/podcast/kafui-dey-interviews/id6802999658' }),
     defineField({ name: 'twitterHandle',     title: 'Twitter/X Handle',     type: 'string' }),
     defineField({ name: 'instagramHandle',   title: 'Instagram Handle',     type: 'string' }),
     defineField({ name: 'contactEmail',      title: 'Contact Email',        type: 'string' }),

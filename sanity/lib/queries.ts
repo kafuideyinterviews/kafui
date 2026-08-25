@@ -24,14 +24,14 @@ export const siteSettingsQuery = groq`
     },
     aboutBio,
     aboutPhoto { ${sanityImageFragment} },
-    patreonUrl, youtubeChannelUrl, spotifyUrl, twitterHandle, instagramHandle, contactEmail,
+    patreonUrl, youtubeChannelUrl, spotifyUrl, applePodcastUrl, twitterHandle, instagramHandle, contactEmail,
   }
 `
 
 export const interviewsListQuery = groq`
   *[_type == "interview"] | order(publishedAt desc) {
     _id, title, slug, guest, guestTitle, excerpt,
-    youtubeId, youtubeUrl, spotifyEpisodeId, duration, publishedAt,
+    youtubeId, youtubeUrl, spotifyEpisodeId, applePodcastUrl, duration, publishedAt,
     category, tags, views,
     isPatreonOnly, patreonTier, featured,
     ${coverImageFragment}, ${guestPhotoFragment},
@@ -60,7 +60,7 @@ export const featuredCarouselQuery = groq`
 export const interviewBySlugQuery = groq`
   *[_type == "interview" && slug.current == $slug][0] {
     _id, title, slug, guest, guestTitle, excerpt,
-    youtubeUrl, youtubeId, duration, publishedAt, category, tags,
+    youtubeUrl, youtubeId, spotifyEpisodeId, applePodcastUrl, duration, publishedAt, category, tags,
     isPatreonOnly, patreonTier, openingQuote, openingQuoteAttrib,
     seoTitle, seoDescription,
     ${coverImageFragment}, ${guestPhotoFragment},
@@ -134,7 +134,7 @@ export const blogsListQuery = groq`
   *[_type == "blog"] | order(publishedAt desc) {
     _id, title, slug, author, excerpt, publishedAt,
     category, tags, views, enableSocialShare,
-    youtubeUrl, spotifyUrl, interviewPageUrl, relatedBlog->{ title, slug },
+    youtubeUrl, spotifyUrl, applePodcastUrl, interviewPageUrl, relatedBlog->{ title, slug },
     ${coverImageFragment},
   }
 `
@@ -143,7 +143,7 @@ export const featuredBlogsQuery = groq`
   *[_type == "blog"] | order(publishedAt desc) [0..2] {
     _id, title, slug, author, excerpt, publishedAt,
     category, tags, enableSocialShare,
-    youtubeUrl, spotifyUrl, interviewPageUrl, relatedBlog->{ title, slug },
+    youtubeUrl, spotifyUrl, applePodcastUrl, interviewPageUrl, relatedBlog->{ title, slug },
     ${coverImageFragment},
   }
 `
@@ -152,7 +152,7 @@ export const blogBySlugQuery = groq`
   *[_type == "blog" && slug.current == $slug][0] {
     _id, title, slug, author, excerpt, publishedAt,
     category, tags, enableSocialShare,
-    youtubeUrl, spotifyUrl, interviewPageUrl, relatedBlog->{ _id, title, slug },
+    youtubeUrl, spotifyUrl, applePodcastUrl, interviewPageUrl, relatedBlog->{ _id, title, slug },
     seoTitle, seoDescription, seoKeywords,
     ${coverImageFragment},
     ${blogBodyFragment},
@@ -199,6 +199,7 @@ export type SiteSettings = {
   patreonUrl?:        string
   youtubeChannelUrl?: string
   spotifyUrl?:        string
+  applePodcastUrl?:   string
   twitterHandle?:     string
   instagramHandle?:   string
   contactEmail?:      string
@@ -214,6 +215,7 @@ export type InterviewCard = {
   youtubeId?:     string
   youtubeUrl?:    string
   spotifyEpisodeId?: string
+  applePodcastUrl?: string
   duration?:      string
   publishedAt:    string
   category?:      string
@@ -293,6 +295,7 @@ export type BlogCard = {
   enableSocialShare: boolean
   youtubeUrl?:      string
   spotifyUrl?:      string
+  applePodcastUrl?: string
   interviewPageUrl?: string
   relatedBlog?:     { title: string; slug: { current: string } }
   views?:           number

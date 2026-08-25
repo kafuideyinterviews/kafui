@@ -80,6 +80,13 @@ export const interviewSchema = defineType({
       description: 'The Spotify episode ID (last segment of the episode URL). Shown as a link on the interview card.',
     }),
     defineField({
+      name: 'applePodcastUrl',
+      title: 'Apple Podcasts URL',
+      type: 'url',
+      group: 'media',
+      description: 'Full Apple Podcasts episode URL, e.g. https://podcasts.apple.com/gh/podcast/kafui-dey-interviews/id6802999658?i=1000XXXXXXX',
+    }),
+    defineField({
       name: 'youtubeId',
       title: 'YouTube Video ID',
       type: 'string',

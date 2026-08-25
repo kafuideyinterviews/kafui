@@ -183,7 +183,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
 
           {/* Related Links */}
-          {(blog.youtubeUrl || blog.spotifyUrl || blog.interviewPageUrl || blog.relatedBlog) && (
+          {(blog.youtubeUrl || blog.spotifyUrl || blog.applePodcastUrl || blog.interviewPageUrl || blog.relatedBlog) && (
             <div className="space-y-3 bg-border/10 p-4 rounded-sm mb-8">
               <p className="font-sans text-xs font-semibold uppercase tracking-widest text-gold">
                 Related Content
@@ -200,6 +200,19 @@ export default async function BlogPostPage({ params }: PageProps) {
                       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                     </svg>
                     Watch on YouTube
+                  </a>
+                )}
+                {blog.applePodcastUrl && (
+                  <a
+                    href={blog.applePodcastUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-sm bg-[#872EC4] px-4 py-2 font-sans text-sm font-semibold text-white transition-colors hover:bg-[#6d24a0]"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 3.6a2.4 2.4 0 110 4.8 2.4 2.4 0 010-4.8zM8.1 18.15c.54 1.62 2.16 2.85 3.9 2.85s3.36-1.23 3.9-2.85c.18-.54-.18-1.05-.72-1.05H8.82c-.54 0-.9.51-.72 1.05zm8.04-4.8c-.36.54-1.08.72-1.62.36-1.8-1.08-3.96-1.62-6.12-1.26-.72.09-1.26-.45-1.35-1.08-.09-.63.45-1.26 1.08-1.35 2.88-.45 5.76.27 8.1 1.71.54.36.72 1.08.36 1.62h-.45z" />
+                    </svg>
+                    Listen on Apple Podcasts
                   </a>
                 )}
                 {blog.spotifyUrl && (
