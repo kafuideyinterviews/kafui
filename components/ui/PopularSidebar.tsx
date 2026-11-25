@@ -5,7 +5,6 @@ export interface PopularItem {
   title: string
   slug: { current: string }
   publishedAt: string
-  views?: number
   category?: string
   guest?: string
   coverImage: {
@@ -27,7 +26,7 @@ function formatDate(dateStr: string): string {
 export default function PopularSidebar({
   items,
   basePath,
-  heading = 'Most Popular',
+  heading = 'Latest',
 }: PopularSidebarProps) {
   return (
     <aside className="w-full">

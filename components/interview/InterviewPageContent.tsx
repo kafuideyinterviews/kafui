@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import type { InterviewCard } from '@/sanity/lib/queries'
 import type { PopularItem } from '@/components/ui/PopularSidebar'
 import InterviewCardComponent from '@/components/interview/InterviewCard'
@@ -11,14 +13,10 @@ import MonthFilter from '@/components/ui/MonthFilter'
 import SearchBar from '@/components/ui/SearchBar'
 
 interface Props {
-  /** All interviews, already filtered server-side by category + month */
   interviews: InterviewCard[]
-  /** The featured interview (first featured flag, or first overall) */
   featured: InterviewCard | null
   popular: PopularItem[]
   categories: string[]
-  activeCategory: string
-  activeMonth: string
   availableMonths: string[]
 }
 
@@ -27,24 +25,26 @@ export default function InterviewPageContent({
   featured,
   popular,
   categories,
-  activeCategory,
-  activeMonth,
   availableMonths,
 }: Props) {
+  const searchParams = useSearchParams()
+  const activeCategory = searchParams.get('category') ?? 'All'
+  const activeMonth = searchParams.get('month') ?? ''
   const [search, setSearch] = useState('')
   const q = search.trim().toLowerCase()
 
-  const filtered = q
-    ? interviews.filter(
-        (i) =>
-          i.title.toLowerCase().includes(q) ||
-          (i.guest ?? '').toLowerCase().includes(q) ||
-          (i.guestTitle ?? '').toLowerCase().includes(q) ||
-          (i.category ?? '').toLowerCase().includes(q),
-      )
-    : interviews
+  const filtered = interviews.filter((i) => {
+    if (activeCategory !== 'All' && i.category !== activeCategory) return false
+    if (activeMonth && !i.publishedAt.startsWith(activeMonth)) return false
+    if (!q) return true
+    return (
+      i.title.toLowerCase().includes(q) ||
+      (i.guest ?? '').toLowerCase().includes(q) ||
+      (i.guestTitle ?? '').toLowerCase().includes(q) ||
+      (i.category ?? '').toLowerCase().includes(q)
+    )
+  })
 
-  // Hide featured hero when searching, filtering by category/month, or no featured
   const showFeatured =
     !q && activeCategory === 'All' && !activeMonth && featured !== null
 
@@ -68,9 +68,10 @@ export default function InterviewPageContent({
                     ? `/interviews?category=${cat}&month=${activeMonth}`
                     : `/interviews?category=${cat}`
                 return (
-                  <a
+                  <Link
                     key={cat}
                     href={href}
+                    scroll={false}
                     className={[
                       'shrink-0 rounded-sm px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-widest transition-colors',
                       activeCategory === cat
@@ -79,7 +80,7 @@ export default function InterviewPageContent({
                     ].join(' ')}
                   >
                     {cat}
-                  </a>
+                  </Link>
                 )
               })}
             </div>
@@ -184,7 +185,7 @@ export default function InterviewPageContent({
           {/* Sidebar */}
           {popular.length > 0 && (
             <aside className="w-full lg:w-72 xl:w-80 shrink-0">
-              <PopularSidebar items={popular} basePath="interviews" heading="Most Popular" />
+              <PopularSidebar items={popular} basePath="interviews" heading="Latest" />
             </aside>
           )}
         </div>

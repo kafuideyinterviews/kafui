@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from 'next-sanity'
 import { interviewBySlugQuery, type InterviewFull } from '@/sanity/lib/queries'
+import { PAGE_REVALIDATE_SECONDS, cacheTag } from '@/lib/cache'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -31,7 +32,7 @@ export async function GET(
   const interview: InterviewFull | null = await client.fetch(
     interviewBySlugQuery,
     { slug },
-    { next: { revalidate: 300 } },
+    { next: { revalidate: PAGE_REVALIDATE_SECONDS, tags: [cacheTag.interview(slug)] } },
   )
 
   if (!interview) {

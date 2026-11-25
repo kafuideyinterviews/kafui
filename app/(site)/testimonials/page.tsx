@@ -6,6 +6,7 @@ import { testimonialsQuery, type Testimonial } from '@/sanity/lib/queries'
 import YouTubeEmbed from '@/components/interview/YouTubeEmbed'
 
 import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
+import { cacheTag } from '@/lib/cache'
 
 const seo = PAGE_SEO.testimonials
 
@@ -30,12 +31,13 @@ export const metadata: Metadata = {
   },
 }
 
-export const revalidate = 120
+// 24h safety net — Sanity webhook revalidates on publish
+export const revalidate = 86400
 
 export default async function TestimonialsPage() {
   let testimonials: Testimonial[] = []
   try {
-    testimonials = await sanityFetch<Testimonial[]>({ query: testimonialsQuery, tags: ['testimonials'] })
+    testimonials = await sanityFetch<Testimonial[]>({ query: testimonialsQuery, tags: [cacheTag.testimonials] })
   } catch (error) {
     console.error('Testimonials page: Sanity fetch failed:', error)
   }

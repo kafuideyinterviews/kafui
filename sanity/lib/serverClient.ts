@@ -2,6 +2,7 @@ import 'server-only'
 import { draftMode } from 'next/headers'
 import { createClient } from 'next-sanity'
 import { projectId, dataset, apiVersion, client } from './client'
+import { PAGE_REVALIDATE_SECONDS } from '@/lib/cache'
 
 // ── Preview client (bypasses CDN — sees draft documents) ─────────────────────
 // Only use if SANITY_API_TOKEN is available, otherwise fall back to CDN client
@@ -32,10 +33,19 @@ export async function sanityFetch<T>({
   params?: Record<string, unknown>
   tags?:   string[]
 }): Promise<T> {
-  const c = await getClient()
-  return c.fetch<T>(query, params, {
+  const draft = await draftMode()
+  const isDraft = draft.isEnabled && Boolean(process.env.SANITY_API_TOKEN)
+
+  // Draft Mode and local dev always hit live Sanity.
+  // Production caches for 24h, or until the Sanity webhook calls revalidateTag().
+  if (isDraft || process.env.NODE_ENV === 'development') {
+    const c = isDraft ? previewClient : client
+    return c.fetch<T>(query, params, { cache: 'no-store' })
+  }
+
+  return client.fetch<T>(query, params, {
     next: {
-      revalidate: process.env.NODE_ENV === 'development' ? 0 : 60,
+      revalidate: PAGE_REVALIDATE_SECONDS,
       tags,
     },
   })

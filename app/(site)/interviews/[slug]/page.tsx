@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { sanityFetch } from '@/sanity/lib/serverClient'
+import { cacheTag } from '@/lib/cache'
 import { urlFor, estimateReadingTime } from '@/sanity/lib/image'
 import {
   interviewBySlugQuery,
@@ -17,11 +18,11 @@ import BookReader from '@/components/interview/BookReader'
 import ReadingProgressBar from '@/components/interview/ReadingProgressBar'
 import InterviewCardComponent from '@/components/interview/InterviewCard'
 import ShareButtons from '@/components/interview/ShareButtons'
-import ViewTracker from '@/components/ui/ViewTracker'
 import ApplePodcastsIcon from '@/components/icons/ApplePodcastsIcon'
 import { BASE_KEYWORDS } from '@/lib/seo'
 
-export const revalidate = 60
+// 24h safety net — Sanity webhook revalidates the specific slug on publish
+export const revalidate = 86400
 
 const SITE_URL = 'https://kafuideyinterviews.com'
 const DEFAULT_OG = `${SITE_URL}/og-default.jpg`
@@ -29,9 +30,11 @@ const DEFAULT_OG = `${SITE_URL}/og-default.jpg`
 // ─── generateStaticParams ────────────────────────────────────────────────────
 export async function generateStaticParams() {
   const slugs: { slug: { current: string } }[] = await client.fetch(
-    `*[_type == "interview"]{ slug }`,
+    `*[_type == "interview" && defined(slug.current)]{ slug }`,
   )
-  return slugs.map((doc) => ({ slug: doc.slug.current }))
+  return slugs
+    .filter((doc) => doc.slug?.current)
+    .map((doc) => ({ slug: doc.slug.current }))
 }
 
 // ─── Metadata ────────────────────────────────────────────────────────────────
@@ -41,7 +44,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const interview: InterviewFull | null = await client.fetch(interviewBySlugQuery, { slug })
+  const interview = await sanityFetch<InterviewFull | null>({
+    query: interviewBySlugQuery,
+    params: { slug },
+    tags: [cacheTag.interviews, cacheTag.interview(slug)],
+  }).catch(() => null)
   if (!interview) return {}
 
   const rawCoverUrl = interview.coverImage?.asset?.url
@@ -107,9 +114,17 @@ export default async function InterviewStoryPage({
 }) {
   const { slug } = await params
 
-  const interview: InterviewFull | null = await client.fetch(interviewBySlugQuery, { slug })
+  const interview = await sanityFetch<InterviewFull | null>({
+    query: interviewBySlugQuery,
+    params: { slug },
+    tags: [cacheTag.interviews, cacheTag.interview(slug)],
+  }).catch(() => null)
   const related: InterviewCard[] = interview?.category
-    ? await sanityFetch<InterviewCard[]>({ query: relatedInterviewsQuery, params: { slug, category: interview.category }, tags: ['interviews'] })
+    ? await sanityFetch<InterviewCard[]>({
+        query: relatedInterviewsQuery,
+        params: { slug, category: interview.category },
+        tags: [cacheTag.interviews],
+      })
     : []
 
   if (!interview) notFound()
@@ -127,7 +142,6 @@ export default async function InterviewStoryPage({
     <>
       {/* Reading progress bar */}
       <ReadingProgressBar />
-      <ViewTracker slug={slug} type="interview" />
 
       <article className="min-h-screen bg-background">
 

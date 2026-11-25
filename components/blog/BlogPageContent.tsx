@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import type { BlogCard as BlogCardType } from '@/sanity/lib/queries'
 import type { PopularItem } from '@/components/ui/PopularSidebar'
 import BlogCard from '@/components/blog/BlogCard'
@@ -11,12 +13,9 @@ import MonthFilter from '@/components/ui/MonthFilter'
 import SearchBar from '@/components/ui/SearchBar'
 
 interface Props {
-  /** All blogs, already filtered server-side by category + month */
   blogs: BlogCardType[]
   popular: PopularItem[]
   categories: string[]
-  activeCategory: string
-  activeMonth: string
   availableMonths: string[]
 }
 
@@ -24,21 +23,24 @@ export default function BlogPageContent({
   blogs,
   popular,
   categories,
-  activeCategory,
-  activeMonth,
   availableMonths,
 }: Props) {
+  const searchParams = useSearchParams()
+  const activeCategory = searchParams.get('category') ?? 'All'
+  const activeMonth = searchParams.get('month') ?? ''
   const [search, setSearch] = useState('')
   const q = search.trim().toLowerCase()
 
-  const filtered = q
-    ? blogs.filter(
-        (b) =>
-          b.title.toLowerCase().includes(q) ||
-          (b.author ?? '').toLowerCase().includes(q) ||
-          (b.category ?? '').toLowerCase().includes(q),
-      )
-    : blogs
+  const filtered = blogs.filter((b) => {
+    if (activeCategory !== 'All' && b.category !== activeCategory) return false
+    if (activeMonth && !b.publishedAt.startsWith(activeMonth)) return false
+    if (!q) return true
+    return (
+      b.title.toLowerCase().includes(q) ||
+      (b.author ?? '').toLowerCase().includes(q) ||
+      (b.category ?? '').toLowerCase().includes(q)
+    )
+  })
 
   return (
     <>
@@ -56,9 +58,10 @@ export default function BlogPageContent({
                     ? `/blog?category=${cat}&month=${activeMonth}`
                     : `/blog?category=${cat}`
                 return (
-                  <a
+                  <Link
                     key={cat}
                     href={href}
+                    scroll={false}
                     className={[
                       'shrink-0 rounded-sm px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-widest transition-colors',
                       activeCategory === cat
@@ -67,7 +70,7 @@ export default function BlogPageContent({
                     ].join(' ')}
                   >
                     {cat}
-                  </a>
+                  </Link>
                 )
               })}
             </div>

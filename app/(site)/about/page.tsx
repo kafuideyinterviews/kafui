@@ -12,6 +12,7 @@ import {
 } from '@/sanity/lib/queries'
 
 import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
+import { cacheTag } from '@/lib/cache'
 
 const seo = PAGE_SEO.about
 
@@ -36,7 +37,8 @@ export const metadata: Metadata = {
   },
 }
 
-export const revalidate = 120
+// 24h safety net — Sanity webhook revalidates on publish
+export const revalidate = 86400
 
 const bioComponents = {
   block: {
@@ -63,8 +65,8 @@ export default async function AboutPage() {
 
   try {
     ;[settings, milestones] = await Promise.all([
-      sanityFetch<SiteSettings | null>({ query: siteSettingsQuery, tags: ['siteSettings'] }),
-      sanityFetch<Milestone[]>({ query: milestonesQuery, tags: ['milestones'] }),
+      sanityFetch<SiteSettings | null>({ query: siteSettingsQuery, tags: [cacheTag.siteSettings] }),
+      sanityFetch<Milestone[]>({ query: milestonesQuery, tags: [cacheTag.milestones] }),
     ])
   } catch (error) {
     console.error('About page: Sanity fetch failed:', error)

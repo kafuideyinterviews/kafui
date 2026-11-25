@@ -21,6 +21,7 @@ import PatreonWidget from '@/components/home/PatreonWidget'
 import BlogCard from '@/components/blog/BlogCard'
 
 import { PAGE_SEO } from '@/lib/seo'
+import { cacheTag } from '@/lib/cache'
 
 export const metadata: Metadata = {
   title: PAGE_SEO.home.title,
@@ -28,7 +29,8 @@ export const metadata: Metadata = {
   keywords: PAGE_SEO.home.keywords,
 }
 
-export const revalidate = 60
+// 24h safety net — Sanity webhook revalidates on publish
+export const revalidate = 86400
 
 export default async function HomePage() {
   let settings: SiteSettings | null = null
@@ -38,10 +40,10 @@ export default async function HomePage() {
 
   try {
     ;[settings, carouselInterviews, categoryRaw, featuredBlogs] = await Promise.all([
-      sanityFetch<SiteSettings>({ query: siteSettingsQuery, tags: ['siteSettings'] }),
-      sanityFetch<InterviewCard[]>({ query: featuredCarouselQuery, tags: ['interviews'] }),
-      sanityFetch<CategoryTile[]>({ query: categoryTilesQuery, tags: ['interviews'] }),
-      sanityFetch<BlogCardType[]>({ query: featuredBlogsQuery, tags: ['blog'] }),
+      sanityFetch<SiteSettings>({ query: siteSettingsQuery, tags: [cacheTag.siteSettings] }),
+      sanityFetch<InterviewCard[]>({ query: featuredCarouselQuery, tags: [cacheTag.interviews] }),
+      sanityFetch<CategoryTile[]>({ query: categoryTilesQuery, tags: [cacheTag.interviews] }),
+      sanityFetch<BlogCardType[]>({ query: featuredBlogsQuery, tags: [cacheTag.blog] }),
     ])
   } catch (error) {
     console.error('Home page: Sanity fetch failed:', error)

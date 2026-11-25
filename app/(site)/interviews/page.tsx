@@ -1,10 +1,13 @@
 ﻿import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { sanityFetch } from '@/sanity/lib/serverClient'
-import { interviewsListQuery, mostPopularInterviewsQuery } from '@/sanity/lib/queries'
+import { interviewsListQuery, latestInterviewsSidebarQuery } from '@/sanity/lib/queries'
+import { cacheTag } from '@/lib/cache'
 import type { InterviewCard } from '@/sanity/lib/queries'
 import type { PopularItem } from '@/components/ui/PopularSidebar'
 import InterviewPageContent from '@/components/interview/InterviewPageContent'
 import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
+
 const seo = PAGE_SEO.interviews
 export const metadata: Metadata = {
   title: seo.title,
@@ -26,25 +29,22 @@ export const metadata: Metadata = {
     images: [OG_IMAGE],
   },
 }
-export const revalidate = 60
+
+// 24h safety net — Sanity webhook revalidates on publish
+export const revalidate = 86400
+
 const CATEGORY_ORDER = [
   'General', 'Politics', 'Entertainment', 'Business', 'Culture',
   'Sports', 'Media', 'Music', 'Film', 'Philanthropy', 'Health',
 ]
-export default async function InterviewsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; month?: string }>
-}) {
-  const { category, month } = await searchParams
-  const activeCategory = category ?? 'All'
-  const activeMonth = month ?? ''
+
+export default async function InterviewsPage() {
   let interviews: InterviewCard[] = []
   let popular: PopularItem[] = []
   try {
     ;[interviews, popular] = await Promise.all([
-      sanityFetch<InterviewCard[]>({ query: interviewsListQuery, tags: ['interviews'] }),
-      sanityFetch<PopularItem[]>({ query: mostPopularInterviewsQuery, tags: ['interviews'] }),
+      sanityFetch<InterviewCard[]>({ query: interviewsListQuery, tags: [cacheTag.interviews] }),
+      sanityFetch<PopularItem[]>({ query: latestInterviewsSidebarQuery, tags: [cacheTag.interviews] }),
     ])
   } catch (error) {
     console.error('Interviews page: Sanity fetch failed:', error)
@@ -57,13 +57,9 @@ export default async function InterviewsPage({
   const availableMonths = Array.from(
     new Set(interviews.map((i) => i.publishedAt.slice(0, 7))),
   ).sort((a, b) => b.localeCompare(a))
-  // Server-side: filter by category + month only; search is handled client-side
-  const filtered = interviews
-    .filter((i) => activeCategory === 'All' || i.category === activeCategory)
-    .filter((i) => !activeMonth || i.publishedAt.startsWith(activeMonth))
+
   return (
     <main className="min-h-screen bg-background">
-      {/* Page Header */}
       <header className="border-b border-border pb-10 pt-36 text-center">
         <p className="mb-2 font-sans text-xs font-semibold uppercase tracking-[0.25em] text-gold">
           The Interview Archive
@@ -75,15 +71,15 @@ export default async function InterviewsPage({
           In-depth dialogues with Ghana&apos;s most compelling voices — told as stories.
         </p>
       </header>
-      <InterviewPageContent
-        interviews={filtered}
-        featured={featured}
-        popular={popular}
-        categories={categories}
-        activeCategory={activeCategory}
-        activeMonth={activeMonth}
-        availableMonths={availableMonths}
-      />
+      <Suspense>
+        <InterviewPageContent
+          interviews={interviews}
+          featured={featured}
+          popular={popular}
+          categories={categories}
+          availableMonths={availableMonths}
+        />
+      </Suspense>
     </main>
   )
 }

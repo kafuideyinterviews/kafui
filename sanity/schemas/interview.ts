@@ -315,15 +315,6 @@ export const interviewSchema = defineType({
       group: 'meta',
       rows: 2,
     }),
-    defineField({
-      name: 'views',
-      title: 'View Count',
-      type: 'number',
-      group: 'meta',
-      description: 'Auto-incremented page view count.',
-      initialValue: 0,
-      readOnly: true,
-    }),
   ],
 
   preview: {

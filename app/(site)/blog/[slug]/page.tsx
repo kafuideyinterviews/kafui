@@ -1,18 +1,29 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { sanityFetch } from '@/sanity/lib/serverClient'
+import { client } from '@/sanity/lib/client'
+import { cacheTag } from '@/lib/cache'
 import { blogBySlugQuery, relatedBlogsQuery } from '@/sanity/lib/queries'
 import type { BlogFull } from '@/sanity/lib/queries'
 import type { BlogCard as BlogCardType } from '@/sanity/lib/queries'
 import BlogDetailRenderer from '@/components/blog/BlogDetailRenderer'
 import BlogCard from '@/components/blog/BlogCard'
 import ShareButtons from '@/components/interview/ShareButtons'
-import ViewTracker from '@/components/ui/ViewTracker'
 import ApplePodcastsIcon from '@/components/icons/ApplePodcastsIcon'
 import Link from 'next/link'
 import { BASE_KEYWORDS } from '@/lib/seo'
 
-export const revalidate = 60
+// 24h safety net — Sanity webhook revalidates the specific slug on publish
+export const revalidate = 86400
+
+export async function generateStaticParams() {
+  const slugs: { slug: { current: string } }[] = await client.fetch(
+    `*[_type == "blog" && defined(slug.current)]{ slug }`,
+  )
+  return slugs
+    .filter((doc) => doc.slug?.current)
+    .map((doc) => ({ slug: doc.slug.current }))
+}
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const SITE_URL     = 'https://kafuideyinterviews.com'
@@ -31,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const blog = await sanityFetch<BlogFull>({
     query: blogBySlugQuery,
     params: { slug },
-    tags: ['blog'],
+    tags: [cacheTag.blog, cacheTag.blogPost(slug)],
   }).catch(() => null)
 
   if (!blog) return { title: 'Blog Post Not Found' }
@@ -106,7 +117,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const blog = await sanityFetch<BlogFull>({
     query: blogBySlugQuery,
     params: { slug },
-    tags: ['blog'],
+    tags: [cacheTag.blog, cacheTag.blogPost(slug)],
   }).catch((error) => {
     console.error('Blog detail page: Sanity fetch failed:', error)
     return null
@@ -125,13 +136,12 @@ export default async function BlogPostPage({ params }: PageProps) {
     ? await sanityFetch<BlogCardType[]>({
         query:  relatedBlogsQuery,
         params: { slug, category: blog.category },
-        tags:   ['blog'],
+        tags:   [cacheTag.blog],
       }).catch(() => [])
     : []
 
   return (
     <main className="min-h-screen bg-background">
-      <ViewTracker slug={slug} type="blog" />
       <article className="border-b border-border">
         <header className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
 

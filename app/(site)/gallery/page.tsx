@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { sanityFetch } from '@/sanity/lib/serverClient'
 import { urlFor } from '@/sanity/lib/image'
 import { galleryQuery, type GalleryCategory } from '@/sanity/lib/queries'
-import GalleryGrid from '@/components/gallery/GalleryGrid'
+import { cacheTag } from '@/lib/cache'
+import GalleryPageContent, {
+  type GalleryCategoryWithUrls,
+} from '@/components/gallery/GalleryPageContent'
 
 import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
 
@@ -29,40 +33,36 @@ export const metadata: Metadata = {
   },
 }
 
-export const revalidate = 120
+// 24h safety net — Sanity webhook revalidates on publish
+export const revalidate = 86400
 
-export default async function GalleryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>
-}) {
-  const { category: categorySlug } = await searchParams
-
+export default async function GalleryPage() {
   let categories: GalleryCategory[] = []
   try {
-    categories = await sanityFetch<GalleryCategory[]>({ query: galleryQuery, tags: ['gallery'] })
+    categories = await sanityFetch<GalleryCategory[]>({
+      query: galleryQuery,
+      tags: [cacheTag.gallery],
+    })
   } catch (error) {
     console.error('Gallery page: Sanity fetch failed:', error)
   }
 
-  // Select images: one category or all flattened
-  const sourceItems = categorySlug
-    ? (categories.find((c) => c.slug === categorySlug)?.images ?? [])
-    : categories.flatMap((c) => c.images ?? [])
-
-  // Pre-build optimised URLs to pass to the client component
-  const imagesWithUrls = sourceItems.map((item) => ({
-    ...item,
-    thumbUrl: urlFor(item.image).width(600).height(600).quality(75).fit('crop').url(),
-    fullUrl:  urlFor(item.image).width(1600).quality(85).url(),
-    lqip:     item.image?.asset?.metadata?.lqip ?? '',
-    width:    item.image?.asset?.metadata?.dimensions?.width ?? 800,
-    height:   item.image?.asset?.metadata?.dimensions?.height ?? 800,
+  const categoriesWithUrls: GalleryCategoryWithUrls[] = categories.map((cat) => ({
+    _id:    cat._id,
+    title:  cat.title,
+    slug:   cat.slug,
+    images: (cat.images ?? []).map((item) => ({
+      ...item,
+      thumbUrl: urlFor(item.image).width(600).height(600).quality(75).fit('crop').url(),
+      fullUrl:  urlFor(item.image).width(1600).quality(85).url(),
+      lqip:     item.image?.asset?.metadata?.lqip ?? '',
+      width:    item.image?.asset?.metadata?.dimensions?.width ?? 800,
+      height:   item.image?.asset?.metadata?.dimensions?.height ?? 800,
+    })),
   }))
 
   return (
     <main className="min-h-screen bg-background">
-      {/* ── Header ──────────────────────────────────────────────── */}
       <header className="border-b border-border pt-24 pb-12 text-center">
         <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.25em] text-gold">
           Visual Archive
@@ -75,48 +75,9 @@ export default async function GalleryPage({
         </p>
       </header>
 
-      {/* ── Category filter ──────────────────────────────────────── */}
-      <nav
-        className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm"
-        aria-label="Gallery categories"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex items-center gap-1 overflow-x-auto py-3 scrollbar-none">
-            <a
-              href="/gallery"
-              className={[
-                'shrink-0 rounded-sm px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-widest transition-colors',
-                !categorySlug ? 'bg-gold text-navy' : 'text-muted hover:text-foreground',
-              ].join(' ')}
-            >
-              All
-            </a>
-            {categories.map((cat) => (
-              <a
-                key={cat._id}
-                href={`/gallery?category=${cat.slug}`}
-                className={[
-                  'shrink-0 rounded-sm px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-widest transition-colors',
-                  categorySlug === cat.slug ? 'bg-gold text-navy' : 'text-muted hover:text-foreground',
-                ].join(' ')}
-              >
-                {cat.title}
-              </a>
-            ))}
-          </div>
-        </div>
-      </nav>
-
-      {/* ── Gallery grid (client component for lightbox) ──────────── */}
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        {imagesWithUrls.length > 0 ? (
-          <GalleryGrid images={imagesWithUrls} />
-        ) : (
-          <p className="py-24 text-center font-sans text-muted">
-            No images in this category yet.
-          </p>
-        )}
-      </div>
+      <Suspense>
+        <GalleryPageContent categories={categoriesWithUrls} />
+      </Suspense>
     </main>
   )
 }

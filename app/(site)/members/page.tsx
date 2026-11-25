@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getSession } from '@/lib/session'
 import { sanityFetch } from '@/sanity/lib/serverClient'
 import { interviewsListQuery, type InterviewCard } from '@/sanity/lib/queries'
+import { cacheTag } from '@/lib/cache'
 import InterviewCardComponent from '@/components/interview/InterviewCard'
 import type { PatreonTier } from '@/types'
 
@@ -79,7 +80,7 @@ export default async function MembersPage({
   // Fetch all interviews to show the locked ones
   let allInterviews: InterviewCard[] = []
   try {
-    allInterviews = await sanityFetch<InterviewCard[]>({ query: interviewsListQuery, tags: ['interviews'] })
+    allInterviews = await sanityFetch<InterviewCard[]>({ query: interviewsListQuery, tags: [cacheTag.interviews] })
   } catch (error) {
     console.error('Members page: Sanity fetch failed:', error)
   }

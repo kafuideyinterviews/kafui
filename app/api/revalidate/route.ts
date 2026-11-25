@@ -1,45 +1,96 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { createHmac, timingSafeEqual } from 'crypto'
+import { cacheTag } from '@/lib/cache'
 
 /**
  * Sanity webhook → Next.js on-demand revalidation.
  *
- * Set up in Sanity manage (manage.sanity.io):
- *   URL:     https://kafuideyinterviews.com/api/revalidate
- *   Secret:  same value as SANITY_WEBHOOK_SECRET in .env
- *   Trigger: on publish / unpublish of any document type
+ * Configure at https://www.sanity.io/manage → API → Webhooks:
  *
- * This means the moment Kafui's team publishes a new interview in Sanity
- * Studio, the live site updates within seconds without a full redeploy.
+ *   URL:    https://kafuideyinterviews.com/api/revalidate?secret=SANITY_WEBHOOK_SECRET
+ *   Method: POST
+ *   API version: 2021-03-25 (or later, GROQ-powered)
+ *
+ *   Filter:
+ *     _type in [
+ *       "interview", "blog", "siteSettings",
+ *       "galleryImage", "galleryCategory",
+ *       "testimonial", "milestone"
+ *     ]
+ *
+ *   Projection:
+ *     { _type, slug }
+ *
+ *   Trigger: Create, Update, Delete
+ *   Secret:  same value as SANITY_WEBHOOK_SECRET
  */
 
 const WEBHOOK_SECRET = process.env.SANITY_WEBHOOK_SECRET ?? ''
 
-function verifySignature(body: string, signature: string | null): boolean {
-  if (!WEBHOOK_SECRET || !signature) return false
-  const expected = createHmac('sha256', WEBHOOK_SECRET)
-    .update(body)
-    .digest('hex')
+function safeEqual(a: string, b: string): boolean {
+  const aBuf = Buffer.from(a)
+  const bBuf = Buffer.from(b)
+  if (aBuf.length !== bBuf.length) return false
   try {
-    return timingSafeEqual(
-      Buffer.from(`sha256=${expected}`),
-      Buffer.from(signature),
-    )
+    return timingSafeEqual(aBuf, bBuf)
   } catch {
     return false
   }
 }
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
-  const body      = await request.text()
-  const signature = request.headers.get('sanity-webhook-signature')
+/** Sanity GROQ webhooks sign `${timestamp}.${body}` and send `t=…,v1=…`. */
+function verifySanitySignature(body: string, signature: string, secret: string): boolean {
+  const parsed: Record<string, string> = {}
+  for (const part of signature.split(',')) {
+    const eq = part.indexOf('=')
+    if (eq === -1) continue
+    parsed[part.slice(0, eq).trim()] = part.slice(eq + 1).trim()
+  }
 
-  if (!verifySignature(body, signature)) {
+  const timestamp = parsed.t
+  const v1 = parsed.v1
+  if (timestamp && v1) {
+    const expected = createHmac('sha256', secret)
+      .update(`${timestamp}.${body}`)
+      .digest('hex')
+    return safeEqual(expected, v1)
+  }
+
+  // Legacy `sha256=<hex>` fallback
+  if (signature.startsWith('sha256=')) {
+    const expected = createHmac('sha256', secret).update(body).digest('hex')
+    return safeEqual(`sha256=${expected}`, signature)
+  }
+
+  return false
+}
+
+function isAuthorized(request: NextRequest, body: string): boolean {
+  if (!WEBHOOK_SECRET) return false
+
+  const querySecret = request.nextUrl.searchParams.get('secret')
+  if (querySecret && safeEqual(querySecret, WEBHOOK_SECRET)) return true
+
+  const signature = request.headers.get('sanity-webhook-signature')
+  if (signature && verifySanitySignature(body, signature, WEBHOOK_SECRET)) return true
+
+  return false
+}
+
+type WebhookPayload = {
+  _type?: string
+  slug?: { current?: string } | null
+}
+
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  const body = await request.text()
+
+  if (!isAuthorized(request, body)) {
     return NextResponse.json({ message: 'Invalid signature' }, { status: 401 })
   }
 
-  let payload: { _type?: string; slug?: { current?: string } }
+  let payload: WebhookPayload
   try {
     payload = JSON.parse(body)
   } catch {
@@ -47,42 +98,72 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   const { _type, slug } = payload
+  const slugCurrent = slug?.current
 
   try {
     switch (_type) {
-      case 'interview':
-        // Revalidate the specific interview page and the listing
-        if (slug?.current) {
-          revalidatePath(`/interviews/${slug.current}`)
+      case 'interview': {
+        revalidateTag(cacheTag.interviews)
+        if (slugCurrent) {
+          revalidateTag(cacheTag.interview(slugCurrent))
+          revalidatePath(`/interviews/${slugCurrent}`)
         }
         revalidatePath('/interviews')
-        revalidatePath('/')         // Homepage shows latest interviews
+        revalidatePath('/')
         break
+      }
+
+      case 'blog': {
+        revalidateTag(cacheTag.blog)
+        if (slugCurrent) {
+          revalidateTag(cacheTag.blogPost(slugCurrent))
+          revalidatePath(`/blog/${slugCurrent}`)
+        }
+        revalidatePath('/blog')
+        revalidatePath('/')
+        break
+      }
 
       case 'galleryImage':
+      case 'galleryCategory': {
+        revalidateTag(cacheTag.gallery)
         revalidatePath('/gallery')
         break
+      }
 
-      case 'testimonial':
+      case 'testimonial': {
+        revalidateTag(cacheTag.testimonials)
         revalidatePath('/testimonials')
         break
+      }
 
-      case 'milestone':
-      case 'siteSettings':
+      case 'milestone': {
+        revalidateTag(cacheTag.milestones)
+        revalidatePath('/about')
+        break
+      }
+
+      case 'siteSettings': {
+        revalidateTag(cacheTag.siteSettings)
         revalidatePath('/about')
         revalidatePath('/')
         break
+      }
 
-      default:
-        // Fallback — revalidate everything
-        revalidatePath('/', 'layout')
-        break
+      default: {
+        // Unknown type: do not invalidate the whole layout.
+        return NextResponse.json({
+          revalidated: false,
+          skipped:     'unknown-type',
+          type:        _type ?? null,
+        })
+      }
     }
 
     return NextResponse.json({
       revalidated: true,
       type:        _type,
-      slug:        slug?.current ?? null,
+      slug:        slugCurrent ?? null,
       now:         Date.now(),
     })
   } catch (err) {

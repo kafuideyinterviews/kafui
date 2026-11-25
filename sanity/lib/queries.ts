@@ -32,14 +32,14 @@ export const interviewsListQuery = groq`
   *[_type == "interview"] | order(publishedAt desc) {
     _id, title, slug, guest, guestTitle, excerpt,
     youtubeId, youtubeUrl, spotifyEpisodeId, applePodcastUrl, duration, publishedAt,
-    category, tags, views,
+    category, tags,
     isPatreonOnly, patreonTier, featured,
     ${coverImageFragment}, ${guestPhotoFragment},
   }
 `
-export const mostPopularInterviewsQuery = groq`
-  *[_type == "interview"] | order(coalesce(views, 0) desc) [0..9] {
-    _id, title, slug, guest, publishedAt, views, category,
+export const latestInterviewsSidebarQuery = groq`
+  *[_type == "interview"] | order(publishedAt desc) [0..9] {
+    _id, title, slug, guest, publishedAt, category,
     ${coverImageFragment},
   }
 `
@@ -116,9 +116,9 @@ export const milestonesQuery = groq`
 `
 
 // ── Blog queries ──────────────────────────────────────────────────────────────
-export const mostPopularBlogsQuery = groq`
-  *[_type == "blog"] | order(coalesce(views, 0) desc) [0..9] {
-    _id, title, slug, publishedAt, views, category, author,
+export const latestBlogsSidebarQuery = groq`
+  *[_type == "blog"] | order(publishedAt desc) [0..9] {
+    _id, title, slug, publishedAt, category, author,
     ${coverImageFragment},
   }
 `
@@ -133,7 +133,7 @@ const blogBodyFragment = groq`body[] {
 export const blogsListQuery = groq`
   *[_type == "blog"] | order(publishedAt desc) {
     _id, title, slug, author, excerpt, publishedAt,
-    category, tags, views, enableSocialShare,
+    category, tags, enableSocialShare,
     youtubeUrl, spotifyUrl, applePodcastUrl, interviewPageUrl, relatedBlog->{ title, slug },
     ${coverImageFragment},
   }
@@ -223,7 +223,6 @@ export type InterviewCard = {
   isPatreonOnly:  boolean
   patreonTier?:   string
   featured:        boolean
-  views?:          number
   coverImage:      SanityImage
   guestPhoto?:     SanityImage
   openingQuote?:   string
@@ -298,7 +297,6 @@ export type BlogCard = {
   applePodcastUrl?: string
   interviewPageUrl?: string
   relatedBlog?:     { title: string; slug: { current: string } }
-  views?:           number
   coverImage:       SanityImage
 }
 

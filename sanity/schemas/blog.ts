@@ -231,15 +231,6 @@ export const blogSchema = defineType({
       of: [{ type: 'string' }],
       description: 'Comma-separated keywords or tags for this story',
     }),
-    defineField({
-      name: 'views',
-      title: 'View Count',
-      type: 'number',
-      group: 'meta',
-      description: 'Auto-incremented page view count.',
-      initialValue: 0,
-      readOnly: true,
-    }),
   ],
 
   preview: {

@@ -1,10 +1,13 @@
 ﻿import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { sanityFetch } from '@/sanity/lib/serverClient'
-import { blogsListQuery, mostPopularBlogsQuery } from '@/sanity/lib/queries'
+import { blogsListQuery, latestBlogsSidebarQuery } from '@/sanity/lib/queries'
+import { cacheTag } from '@/lib/cache'
 import type { BlogCard as BlogCardType } from '@/sanity/lib/queries'
 import type { PopularItem } from '@/components/ui/PopularSidebar'
 import BlogPageContent from '@/components/blog/BlogPageContent'
 import { PAGE_SEO, SITE_NAME, OG_IMAGE } from '@/lib/seo'
+
 const seo = PAGE_SEO.blog
 export const metadata: Metadata = {
   title: seo.title,
@@ -26,25 +29,22 @@ export const metadata: Metadata = {
     images: [OG_IMAGE],
   },
 }
-export const revalidate = 60
+
+// 24h safety net — Sanity webhook revalidates on publish
+export const revalidate = 86400
+
 const CATEGORY_ORDER = [
   'General', 'Politics', 'Education', 'Entertainment', 'Business', 'Culture',
   'Sports', 'Media', 'Music', 'Film', 'Philanthropy', 'Health',
 ]
-export default async function BlogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; month?: string }>
-}) {
-  const { category, month } = await searchParams
-  const activeCategory = category ?? 'All'
-  const activeMonth = month ?? ''
+
+export default async function BlogPage() {
   let blogs: BlogCardType[] = []
   let popular: PopularItem[] = []
   try {
     ;[blogs, popular] = await Promise.all([
-      sanityFetch<BlogCardType[]>({ query: blogsListQuery, tags: ['blog'] }),
-      sanityFetch<PopularItem[]>({ query: mostPopularBlogsQuery, tags: ['blog'] }),
+      sanityFetch<BlogCardType[]>({ query: blogsListQuery, tags: [cacheTag.blog] }),
+      sanityFetch<PopularItem[]>({ query: latestBlogsSidebarQuery, tags: [cacheTag.blog] }),
     ])
   } catch (error) {
     console.error('Blog page: Sanity fetch failed:', error)
@@ -56,13 +56,9 @@ export default async function BlogPage({
   const availableMonths = Array.from(
     new Set(blogs.map((b) => b.publishedAt.slice(0, 7))),
   ).sort((a, b) => b.localeCompare(a))
-  // Server-side: filter by category + month only; search is handled client-side
-  const filtered = blogs
-    .filter((b) => activeCategory === 'All' || b.category === activeCategory)
-    .filter((b) => !activeMonth || b.publishedAt.startsWith(activeMonth))
+
   return (
     <main className="min-h-screen bg-background">
-      {/* Page Header */}
       <header className="border-b border-border pb-10 pt-36 text-center">
         <p className="mb-2 font-sans text-xs font-semibold uppercase tracking-[0.25em] text-gold">
           Stories &amp; Insights
@@ -74,14 +70,14 @@ export default async function BlogPage({
           Deep dives into the conversations and stories behind our interviews.
         </p>
       </header>
-      <BlogPageContent
-        blogs={filtered}
-        popular={popular}
-        categories={categories}
-        activeCategory={activeCategory}
-        activeMonth={activeMonth}
-        availableMonths={availableMonths}
-      />
+      <Suspense>
+        <BlogPageContent
+          blogs={blogs}
+          popular={popular}
+          categories={categories}
+          availableMonths={availableMonths}
+        />
+      </Suspense>
     </main>
   )
 }
