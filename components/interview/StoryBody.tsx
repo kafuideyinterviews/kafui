@@ -1,7 +1,7 @@
 'use client'
 
 import { PortableText } from '@portabletext/react'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import type { StoryBodyBlock, PullQuote, StoryImage, Divider, FactBox } from '@/sanity/lib/queries'
 import { urlFor } from '@/sanity/lib/image'
 
@@ -34,7 +34,7 @@ function StoryImageBlock({ value }: { value: StoryImage }) {
   return (
     <figure className={`not-prose ${wrapClass}`}>
       <div className="relative overflow-hidden rounded-sm">
-        <Image
+        <CmsImage
           src={imgUrl}
           alt={value.alt}
           width={1200}

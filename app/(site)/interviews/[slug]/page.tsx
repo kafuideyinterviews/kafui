@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { sanityFetch } from '@/sanity/lib/serverClient'
@@ -150,7 +150,7 @@ export default async function InterviewStoryPage({
         ──────────────────────────────────────────────────── */}
         <header className="relative w-full overflow-hidden" style={{ minHeight: '85vh' }}>
           {/* Background image */}
-          <Image
+          <CmsImage
             src={heroUrl}
             alt={interview.coverImage.alt}
             fill
@@ -374,7 +374,7 @@ export default async function InterviewStoryPage({
             </p>
             <div className="flex items-start gap-5">
               {guestPhotoUrl ? (
-                <Image
+                <CmsImage
                   src={guestPhotoUrl}
                   alt={interview.guestPhoto?.alt ?? interview.guest}
                   width={72}

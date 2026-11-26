@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import Link from 'next/link'
 import { PortableText } from '@portabletext/react'
 import { sanityFetch } from '@/sanity/lib/serverClient'
@@ -95,7 +95,7 @@ export default async function AboutPage() {
             {/* Portrait */}
             {portraitUrl ? (
               <div className="lg:sticky lg:top-24 mx-auto w-full max-w-[280px] sm:max-w-[320px] lg:max-w-none overflow-hidden rounded-sm">
-                <Image
+                <CmsImage
                   src={portraitUrl}
                   alt={settings?.aboutPhoto?.alt ?? 'Kafui Dey'}
                   width={380}
@@ -231,7 +231,7 @@ export default async function AboutPage() {
                       {/* Organisation logo — bigger and round */}
                       {m.logo && (
                         <div className="mt-0.5 h-14 w-14 shrink-0 overflow-hidden rounded-full border border-border bg-white shadow-sm ring-2 ring-gold/10">
-                          <Image
+                          <CmsImage
                             src={urlFor(m.logo).width(112).height(112).quality(90).fit('crop').url()}
                             alt={m.logo.alt ?? m.organisation ?? ''}
                             width={56}

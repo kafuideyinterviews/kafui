@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 
 interface YouTubeEmbedProps {
   videoId: string
@@ -10,7 +10,7 @@ interface YouTubeEmbedProps {
 
 export default function YouTubeEmbed({ videoId, title }: YouTubeEmbedProps) {
   const [playing, setPlaying] = useState(false)
-  const thumbUrl = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`
+  const thumbUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
 
   if (playing) {
     return (
@@ -34,18 +34,13 @@ export default function YouTubeEmbed({ videoId, title }: YouTubeEmbedProps) {
     >
       {/* Thumbnail */}
       <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
-        <Image
+        <CmsImage
           src={thumbUrl}
           alt={`Thumbnail for ${title}`}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           sizes="(max-width: 768px) 100vw, 75vw"
           priority
-          onError={(e) => {
-            // Fallback to hqdefault if maxresdefault unavailable
-            ;(e.currentTarget as HTMLImageElement).src =
-              `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
-          }}
         />
         {/* Dark scrim */}
         <div className="absolute inset-0 bg-navy/40 transition-opacity duration-300 group-hover:bg-navy/30" />

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 
 const VIDEOS = [
   { id: 'lV-MwOSp9ck', title: 'Kafui Dey Interview' },
@@ -16,7 +16,7 @@ const VIDEOS = [
 
 function VideoCard({ id, title, visible, delay, priority }: { id: string; title: string; visible: boolean; delay: number; priority?: boolean }) {
   const [playing, setPlaying] = useState(false)
-  const thumbUrl = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`
+  const thumbUrl = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
 
   return (
     <div
@@ -46,7 +46,7 @@ function VideoCard({ id, title, visible, delay, priority }: { id: string; title:
           aria-label={`Play: ${title}`}
         >
           <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
-            <Image
+            <CmsImage
               src={thumbUrl}
               alt={`Thumbnail for ${title}`}
               fill
@@ -54,9 +54,6 @@ function VideoCard({ id, title, visible, delay, priority }: { id: string; title:
               sizes="(max-width: 768px) 80vw, 360px"
               priority={priority}
               loading={priority ? 'eager' : 'lazy'}
-              onError={(e) => {
-                ;(e.currentTarget as HTMLImageElement).src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
-              }}
             />
             {/* Scrim */}
             <div className="absolute inset-0 bg-navy/30 transition-opacity duration-300 group-hover:bg-navy/10" />

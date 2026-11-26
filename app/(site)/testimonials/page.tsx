@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import { sanityFetch } from '@/sanity/lib/serverClient'
 import { urlFor } from '@/sanity/lib/image'
 import { testimonialsQuery, type Testimonial } from '@/sanity/lib/queries'
@@ -136,7 +136,7 @@ function FeaturedCard({ testimonial: t }: { testimonial: Testimonial }) {
       </blockquote>
       <footer className="mt-8 flex items-center gap-4">
         {t.photo ? (
-          <Image
+          <CmsImage
             src={urlFor(t.photo).width(80).height(80).quality(85).fit('crop').url()}
             alt={t.photo.alt}
             width={44}
@@ -167,7 +167,7 @@ function VideoTestimonialCard({ testimonial: t }: { testimonial: Testimonial }) 
       )}
       <div className="flex items-start gap-4">
         {t.photo ? (
-          <Image
+          <CmsImage
             src={urlFor(t.photo).width(80).height(80).quality(85).fit('crop').url()}
             alt={t.photo.alt}
             width={48}
@@ -209,7 +209,7 @@ function TextTestimonialCard({ testimonial: t }: { testimonial: Testimonial }) {
       </blockquote>
       <footer className="mt-6 flex items-center gap-3 border-t border-border pt-5">
         {t.photo ? (
-          <Image
+          <CmsImage
             src={urlFor(t.photo).width(64).height(64).quality(85).fit('crop').url()}
             alt={t.photo.alt}
             width={36}

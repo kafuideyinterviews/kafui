@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import { urlFor } from '@/sanity/lib/image'
 import type { InterviewCard } from '@/sanity/lib/queries'
 
@@ -92,7 +92,7 @@ export default function FeaturedCarousel({ interviews }: { interviews: Interview
             className="group block overflow-hidden rounded-sm"
           >
             <div className="relative aspect-[4/3] overflow-hidden">
-              <Image
+              <CmsImage
                 src={urlFor(slide.coverImage).width(900).height(675).quality(85).url()}
                 alt={slide.coverImage.alt}
                 fill

@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import Link from 'next/link'
 import { urlFor } from '@/sanity/lib/image'
 import type { InterviewCard } from '@/sanity/lib/queries'
@@ -50,7 +50,7 @@ export default function InterviewCardComponent({ interview, priority, featured }
         {/* Image — left half */}
         <Link href={`/interviews/${slug.current}`} className="block overflow-hidden">
           <div className="relative aspect-[4/3] sm:aspect-auto sm:h-full min-h-[220px] overflow-hidden bg-navy/10">
-            <Image
+            <CmsImage
               src={imgUrl}
               alt={coverImage.alt}
               fill
@@ -159,7 +159,7 @@ export default function InterviewCardComponent({ interview, priority, featured }
       {/* Thumbnail */}
       <Link href={`/interviews/${slug.current}`} className="relative block overflow-hidden mb-3">
         <div className="relative aspect-video w-full overflow-hidden bg-muted">
-          <Image
+          <CmsImage
             src={imgUrl}
             alt={coverImage.alt}
             fill

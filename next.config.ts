@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname),
   },
   images: {
+    // Local assets only (logo, patreon). Sanity/YouTube bypass the optimizer.
+    minimumCacheTTL: 2_678_400, // 31 days — files in /public are immutable
+    formats: ['image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [64, 96, 128, 256, 384],
     remotePatterns: [
       {
         protocol: 'https',

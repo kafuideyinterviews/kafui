@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import type { BlogBlock } from '@/sanity/lib/queries'
 
 // Helper: build a Sanity CDN URL from the resolved asset.url
@@ -102,7 +102,7 @@ export default function BlogDetailRenderer({ blocks }: { blocks: BlogBlock[] }) 
           return (
             <figure key={i} className={layoutClasses[layout] || layoutClasses.full}>
               <div className="overflow-hidden rounded-sm bg-muted">
-                <Image
+                <CmsImage
                   src={sanityImageUrl(assetUrl, imgWidth)}
                   alt={altText || 'Article image'}
                   width={imgWidth}

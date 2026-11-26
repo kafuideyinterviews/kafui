@@ -4,7 +4,7 @@ import { interviewBySlugQuery, type InterviewFull } from '@/sanity/lib/queries'
 import { PAGE_REVALIDATE_SECONDS, cacheTag } from '@/lib/cache'
 
 export const runtime = 'nodejs'
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 /**
  * GET /api/interview/[slug]/pdf
@@ -100,7 +100,7 @@ export async function GET(
         'Content-Type':        'application/pdf',
         'Content-Disposition': `attachment; filename="${safeName}.pdf"`,
         'Content-Length':      String(pdfBuffer.byteLength),
-        'Cache-Control':       'public, max-age=300, stale-while-revalidate=60',
+        'Cache-Control':       'public, max-age=86400, stale-while-revalidate=86400',
       },
     })
   } catch (err) {

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import { sanityFetch } from '@/sanity/lib/serverClient'
 import { urlFor } from '@/sanity/lib/image'
 import {
@@ -91,7 +91,7 @@ export default async function HomePage() {
                   href={`/interviews?category=${category}`}
                   className="group relative overflow-hidden rounded-sm aspect-[4/3]"
                 >
-                  <Image
+                  <CmsImage
                     src={urlFor(coverImage).width(480).height(360).quality(75).url()}
                     alt={category}
                     fill

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import type { BlogCard as BlogCardType } from '@/sanity/lib/queries'
 
 export default function BlogCard({
@@ -25,7 +25,7 @@ export default function BlogCard({
       {/* ── Cover image ──────────────────────────────────────── */}
       <Link href={`/blog/${blog.slug.current}`} className="relative mb-3 block overflow-hidden">
         <div className="aspect-video overflow-hidden bg-muted">
-          <Image
+          <CmsImage
             src={imgSrc}
             alt={alt || blog.title}
             fill

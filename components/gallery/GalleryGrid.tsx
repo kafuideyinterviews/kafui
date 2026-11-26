@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import type { GalleryItem } from '@/sanity/lib/queries'
 
 type GalleryGridItem = GalleryItem & {
@@ -68,7 +68,7 @@ export default function GalleryGrid({ images }: GalleryGridProps) {
             aria-label={`Open ${img.caption ?? img.image.alt} in lightbox`}
           >
             <div className="relative overflow-hidden">
-              <Image
+              <CmsImage
                 src={img.thumbUrl}
                 alt={img.image.alt}
                 width={img.width}
@@ -105,7 +105,7 @@ export default function GalleryGrid({ images }: GalleryGridProps) {
             className="relative flex max-h-[90vh] max-w-5xl flex-col items-center px-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
+            <CmsImage
               src={active.fullUrl}
               alt={active.image.alt}
               width={active.width}

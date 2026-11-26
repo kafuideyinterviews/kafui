@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
-import Image from 'next/image'
+import CmsImage from '@/components/ui/CmsImage'
 import Link from 'next/link'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -121,7 +121,7 @@ function SlideMedia({
           )
         )
       ) : imgUrl ? (
-        <Image
+        <CmsImage
           src={imgUrl}
           alt={slide.image?.alt ?? 'Kafui Dey'}
           fill
