@@ -37,13 +37,21 @@ export async function sanityFetch<T>({
   const isDraft = draft.isEnabled && Boolean(process.env.SANITY_API_TOKEN)
 
   // Draft Mode and local dev always hit live Sanity.
-  // Production caches for 24h, or until the Sanity webhook calls revalidateTag().
+  // Production caches briefly, or until revalidateTag() after a Studio publish.
   if (isDraft || process.env.NODE_ENV === 'development') {
     const c = isDraft ? previewClient : client
     return c.fetch<T>(query, params, { cache: 'no-store' })
   }
 
-  return client.fetch<T>(query, params, {
+  // Bypass Sanity's CDN so a cache miss after publish is never a stale API response.
+  const live = createClient({
+    projectId,
+    dataset,
+    apiVersion,
+    useCdn: false,
+  })
+
+  return live.fetch<T>(query, params, {
     next: {
       revalidate: PAGE_REVALIDATE_SECONDS,
       tags,

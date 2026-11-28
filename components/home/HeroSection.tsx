@@ -26,11 +26,9 @@ function SlideMedia({
   const videoRef = useRef<HTMLVideoElement>(null)
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [isMobile, setIsMobile] = useState(false)
+  const [videoError, setVideoError] = useState(false)
 
-  // Detect viewport and pick the correct URL.
-  // Runs on mount AND on orientation change (phone rotation).
-  // ≤640px = phone → portrait 9:16 mobile video
-  // ≥641px = tablet / desktop → landscape 16:9 desktop video
+  // ≤640px = phone → portrait 9:16; otherwise landscape 16:9
   useEffect(() => {
     if (slide.type !== 'video') return
 
@@ -44,32 +42,43 @@ function SlideMedia({
     }
 
     detect()
+    window.addEventListener('resize', detect)
     window.addEventListener('orientationchange', detect)
-    return () => window.removeEventListener('orientationchange', detect)
+    return () => {
+      window.removeEventListener('resize', detect)
+      window.removeEventListener('orientationchange', detect)
+    }
   }, [slide])
 
-  // Force the browser to load the new source whenever the URL changes,
-  // then play/pause based on active state.
   useEffect(() => {
-    const v = videoRef.current
-    if (!v || !videoUrl) return
-    v.load()
-    if (active) {
-      v.play().catch(() => {})
-    }
-  }, [videoUrl]) // eslint-disable-line react-hooks/exhaustive-deps
+    setVideoError(false)
+  }, [videoUrl])
 
-  // Handle active/inactive transitions independently of URL changes.
+  // Inactive slides used to keep preload="none", so play() failed silently
+  // when advancing. Load (or preload) then play whenever this slide is active.
   useEffect(() => {
     const v = videoRef.current
     if (!v || !videoUrl) return
-    if (active) {
-      v.currentTime = 0
-      v.play().catch(() => {})
-    } else {
+
+    if (!active) {
       v.pause()
+      return
     }
-  }, [active]) // eslint-disable-line react-hooks/exhaustive-deps
+
+    const play = () => {
+      v.play().catch(() => {})
+    }
+
+    v.load()
+    if (v.readyState >= 2) {
+      v.currentTime = 0
+      play()
+      return
+    }
+
+    v.addEventListener('canplay', play, { once: true })
+    return () => v.removeEventListener('canplay', play)
+  }, [active, videoUrl])
 
   const imgUrl = slide.type === 'image' && slide.image?.asset?.url
     ? `${slide.image.asset.url}?w=1800&q=80&fit=crop&crop=focalpoint&fp-y=0.25`
@@ -81,20 +90,21 @@ function SlideMedia({
     <div
       className={[
         'absolute inset-0 transition-opacity duration-1000',
-        active ? 'opacity-100' : 'opacity-0',
+        active ? 'z-[2] opacity-100' : 'z-0 opacity-0 pointer-events-none',
       ].join(' ')}
       aria-hidden={!active}
     >
       {slide.type === 'video' ? (
-        videoUrl ? (
+        videoUrl && !videoError ? (
           <video
             key={videoUrl}
             ref={videoRef}
             muted
             loop
             playsInline
-            preload={preload ? 'auto' : 'none'}
+            preload={active || preload ? 'auto' : 'metadata'}
             poster={imgUrl ?? undefined}
+            onError={() => setVideoError(true)}
             className={
               isMobile
                 ? 'h-full w-full bg-black object-cover'
@@ -204,7 +214,7 @@ export default function HeroSection({ settings }: HeroSectionProps) {
             key={slide._key}
             slide={slide}
             active={i === current}
-            preload={i === 0 || i === current}
+            preload={i === current || i === (current + 1) % total}
           />
         ))
       ) : (

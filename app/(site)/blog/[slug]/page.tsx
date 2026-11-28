@@ -13,8 +13,8 @@ import ApplePodcastsIcon from '@/components/icons/ApplePodcastsIcon'
 import Link from 'next/link'
 import { BASE_KEYWORDS } from '@/lib/seo'
 
-// 24h safety net — Sanity webhook revalidates the specific slug on publish
-export const revalidate = 86400
+export const revalidate = 120
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   const slugs: { slug: { current: string } }[] = await client.fetch(

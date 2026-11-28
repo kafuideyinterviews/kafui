@@ -44,22 +44,26 @@ export default function InterviewCardComponent({ interview, priority, featured }
 
   if (featured) {
     // ── Wide 2×1 featured card (landscape) ────────────────────────────────
-    const imgUrl = urlFor(coverImage).width(1200).height(600).quality(85).url()
+    const imgUrl = coverImage?.asset
+      ? urlFor(coverImage).width(1200).height(600).quality(85).url()
+      : null
     return (
       <article className="group grid grid-cols-1 sm:grid-cols-2 overflow-hidden rounded-sm border border-border bg-white dark:bg-navy/10 hover:border-gold/40 transition-colors">
         {/* Image — left half */}
         <Link href={`/interviews/${slug.current}`} className="block overflow-hidden">
           <div className="relative aspect-[4/3] sm:aspect-auto sm:h-full min-h-[220px] overflow-hidden bg-navy/10">
-            <CmsImage
-              src={imgUrl}
-              alt={coverImage.alt}
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-              sizes="(max-width: 640px) 100vw, 50vw"
-              priority={priority}
-              placeholder="blur"
-              blurDataURL={coverImage?.asset?.metadata?.lqip ?? ''}
-            />
+            {imgUrl && (
+              <CmsImage
+                src={imgUrl}
+                alt={coverImage?.alt ?? title}
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                sizes="(max-width: 640px) 100vw, 50vw"
+                priority={priority}
+                placeholder={coverImage?.asset?.metadata?.lqip ? 'blur' : 'empty'}
+                blurDataURL={coverImage?.asset?.metadata?.lqip ?? undefined}
+              />
+            )}
             {isPatreonOnly && (
               <div className="absolute top-3 right-3 rounded-sm bg-gold px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-navy">
                 Members
@@ -152,23 +156,27 @@ export default function InterviewCardComponent({ interview, priority, featured }
   }
 
   // ── Standard grid card (compact 3news style) ──────────────────────────────
-  const imgUrl = `${coverImage.asset.url}?w=640&h=360&fit=crop&auto=format`
+  const imgUrl = coverImage?.asset?.url
+    ? `${coverImage.asset.url}?w=640&h=360&fit=crop&auto=format`
+    : null
 
   return (
     <article className="group flex flex-col">
       {/* Thumbnail */}
       <Link href={`/interviews/${slug.current}`} className="relative block overflow-hidden mb-3">
         <div className="relative aspect-video w-full overflow-hidden bg-muted">
-          <CmsImage
-            src={imgUrl}
-            alt={coverImage.alt}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            priority={priority}
-            placeholder="blur"
-            blurDataURL={coverImage?.asset?.metadata?.lqip ?? ''}
-          />
+          {imgUrl && (
+            <CmsImage
+              src={imgUrl}
+              alt={coverImage?.alt ?? title}
+              fill
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              priority={priority}
+              placeholder={coverImage?.asset?.metadata?.lqip ? 'blur' : 'empty'}
+              blurDataURL={coverImage?.asset?.metadata?.lqip ?? undefined}
+            />
+          )}
           {/* Category pill */}
           {category && (
             <span className="absolute left-0 top-0 bg-gold px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-widest text-navy">

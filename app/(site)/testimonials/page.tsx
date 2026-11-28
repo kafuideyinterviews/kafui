@@ -31,8 +31,7 @@ export const metadata: Metadata = {
   },
 }
 
-// 24h safety net — Sanity webhook revalidates on publish
-export const revalidate = 86400
+export const revalidate = 120
 
 export default async function TestimonialsPage() {
   let testimonials: Testimonial[] = []

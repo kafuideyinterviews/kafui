@@ -1,4 +1,43 @@
-import type { NavbarProps } from 'sanity'
+'use client'
+
+import { useEffect } from 'react'
+import { useClient, type NavbarProps } from 'sanity'
+
+/**
+ * When an editor publishes from /studio, ping the site so ISR updates
+ * immediately — no wait for the Sanity dashboard webhook.
+ */
+function RevalidateOnPublish() {
+  const client = useClient({ apiVersion: '2024-01-01' })
+
+  useEffect(() => {
+    const sub = client
+      .listen(
+        '*[_type in ["blog","interview","siteSettings","galleryImage","galleryCategory","testimonial","milestone"] && !(_id in path("drafts.**"))]',
+        {},
+        { includeResult: true },
+      )
+      .subscribe({
+        next: (event) => {
+          if (event.type !== 'mutation') return
+          const doc = event.result as { _type?: string; slug?: { current?: string } } | undefined
+          if (!doc?._type) return
+          fetch('/api/revalidate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-studio-revalidate': '1',
+            },
+            body: JSON.stringify({ _type: doc._type, slug: doc.slug }),
+          }).catch(() => {})
+        },
+        error: () => {},
+      })
+    return () => sub.unsubscribe()
+  }, [client])
+
+  return null
+}
 
 /**
  * Custom Studio navbar.
@@ -8,6 +47,7 @@ import type { NavbarProps } from 'sanity'
 export function StudioNavbar(props: NavbarProps) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <RevalidateOnPublish />
       {/* ── Credit bar ───────────────────────────────────────── */}
       <div
         style={{

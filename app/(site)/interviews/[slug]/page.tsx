@@ -21,8 +21,8 @@ import ShareButtons from '@/components/interview/ShareButtons'
 import ApplePodcastsIcon from '@/components/icons/ApplePodcastsIcon'
 import { BASE_KEYWORDS } from '@/lib/seo'
 
-// 24h safety net — Sanity webhook revalidates the specific slug on publish
-export const revalidate = 86400
+export const revalidate = 120
+export const dynamicParams = true
 
 const SITE_URL = 'https://kafuideyinterviews.com'
 const DEFAULT_OG = `${SITE_URL}/og-default.jpg`

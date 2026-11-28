@@ -66,7 +66,20 @@ function verifySanitySignature(body: string, signature: string, secret: string):
   return false
 }
 
+function isStudioOrigin(request: NextRequest): boolean {
+  const origin = (request.headers.get('origin') ?? '').replace(/\/$/, '')
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://kafuideyinterviews.com').replace(/\/$/, '')
+  return origin === site || origin === 'http://localhost:3000' || origin === 'http://127.0.0.1:3000'
+}
+
 function isAuthorized(request: NextRequest, body: string): boolean {
+  if (
+    request.headers.get('x-studio-revalidate') === '1' &&
+    isStudioOrigin(request)
+  ) {
+    return true
+  }
+
   if (!WEBHOOK_SECRET) return false
 
   const querySecret = request.nextUrl.searchParams.get('secret')
@@ -80,7 +93,7 @@ function isAuthorized(request: NextRequest, body: string): boolean {
 
 type WebhookPayload = {
   _type?: string
-  slug?: { current?: string } | null
+  slug?: { current?: string } | string | null
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -98,7 +111,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   const { _type, slug } = payload
-  const slugCurrent = slug?.current
+  const slugCurrent = typeof slug === 'string' ? slug : slug?.current
 
   try {
     switch (_type) {

@@ -15,9 +15,10 @@ export default function BlogCard({
     day:   'numeric',
   })
 
-  const { asset, alt } = blog.coverImage
-  const imgSrc  = `${asset.url}?w=640&h=360&fit=crop&auto=format`
-  const imgLqip = asset.metadata.lqip
+  const imgSrc  = blog.coverImage?.asset?.url
+    ? `${blog.coverImage.asset.url}?w=640&h=360&fit=crop&auto=format`
+    : null
+  const imgLqip = blog.coverImage?.asset?.metadata?.lqip ?? ''
 
   return (
     <article className="group flex flex-col h-full">
@@ -25,16 +26,18 @@ export default function BlogCard({
       {/* ── Cover image ──────────────────────────────────────── */}
       <Link href={`/blog/${blog.slug.current}`} className="relative mb-3 block overflow-hidden">
         <div className="aspect-video overflow-hidden bg-muted">
-          <CmsImage
-            src={imgSrc}
-            alt={alt || blog.title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            placeholder="blur"
-            blurDataURL={imgLqip}
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            priority={priority}
-          />
+          {imgSrc ? (
+            <CmsImage
+              src={imgSrc}
+              alt={blog.coverImage?.alt || blog.title}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              placeholder={imgLqip ? 'blur' : 'empty'}
+              blurDataURL={imgLqip || undefined}
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              priority={priority}
+            />
+          ) : null}
         </div>
         {/* Category pill overlay */}
         {blog.category && (
