@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   keywords: PAGE_SEO.home.keywords,
 }
 
-export const revalidate = 120
+export const revalidate = 3600
 
 export default async function HomePage() {
   let settings: SiteSettings | null = null

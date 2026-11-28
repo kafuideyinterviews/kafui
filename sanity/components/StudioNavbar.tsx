@@ -11,6 +11,24 @@ function RevalidateOnPublish() {
   const client = useClient({ apiVersion: '2024-01-01' })
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let pending: { _type: string; slug?: { current?: string } } | null = null
+
+    const flush = () => {
+      const payload = pending
+      pending = null
+      timer = null
+      if (!payload) return
+      fetch('/api/revalidate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-studio-revalidate': '1',
+        },
+        body: JSON.stringify(payload),
+      }).catch(() => {})
+    }
+
     const sub = client
       .listen(
         '*[_type in ["blog","interview","siteSettings","galleryImage","galleryCategory","testimonial","milestone"] && !(_id in path("drafts.**"))]',
@@ -22,18 +40,16 @@ function RevalidateOnPublish() {
           if (event.type !== 'mutation') return
           const doc = event.result as { _type?: string; slug?: { current?: string } } | undefined
           if (!doc?._type) return
-          fetch('/api/revalidate', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-studio-revalidate': '1',
-            },
-            body: JSON.stringify({ _type: doc._type, slug: doc.slug }),
-          }).catch(() => {})
+          pending = { _type: doc._type, slug: doc.slug }
+          if (timer) clearTimeout(timer)
+          timer = setTimeout(flush, 8000)
         },
         error: () => {},
       })
-    return () => sub.unsubscribe()
+    return () => {
+      if (timer) clearTimeout(timer)
+      sub.unsubscribe()
+    }
   }, [client])
 
   return null

@@ -21,7 +21,7 @@ import ShareButtons from '@/components/interview/ShareButtons'
 import ApplePodcastsIcon from '@/components/icons/ApplePodcastsIcon'
 import { BASE_KEYWORDS } from '@/lib/seo'
 
-export const revalidate = 120
+export const revalidate = 3600
 export const dynamicParams = true
 
 const SITE_URL = 'https://kafuideyinterviews.com'

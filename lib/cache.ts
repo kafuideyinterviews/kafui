@@ -1,10 +1,11 @@
 /**
  * Shared cache tags for Sanity-backed pages.
  *
- * 2-minute ISR so new Studio publishes appear quickly even if the
- * webhook is missing. On-demand revalidateTag() still wins immediately.
+ * 1-hour ISR safety net. Studio publish calls revalidateTag() immediately,
+ * so editors do not wait. A short timer was rebuilding crawled pages all day
+ * and spiking Hobby ISR Writes.
  */
-export const PAGE_REVALIDATE_SECONDS = 120
+export const PAGE_REVALIDATE_SECONDS = 3600
 
 export const cacheTag = {
   interviews:    'interviews',
