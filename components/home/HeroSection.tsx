@@ -95,41 +95,41 @@ function SlideMedia({
       aria-hidden={!active}
     >
       {slide.type === 'video' ? (
-        videoUrl && !videoError ? (
-          <video
-            key={videoUrl}
-            ref={videoRef}
-            muted
-            loop
-            playsInline
-            preload={active || preload ? 'auto' : 'metadata'}
-            poster={imgUrl ?? undefined}
-            onError={() => setVideoError(true)}
-            className={
-              isMobile
-                ? 'h-full w-full bg-black object-cover'
-                : 'h-full w-full object-cover object-[center_20%]'
-            }
-          >
-            <source src={videoUrl} type="video/mp4" />
-          </video>
-        ) : (
-          /* Poster-only placeholder while JS detects viewport */
-          imgUrl ? (
+        <>
+          {videoUrl && !videoError ? (
+            <video
+              key={videoUrl}
+              ref={videoRef}
+              muted
+              loop
+              playsInline
+              preload={active || preload ? 'auto' : 'metadata'}
+              poster={imgUrl ?? undefined}
+              onError={() => setVideoError(true)}
+              className={
+                isMobile
+                  ? 'h-full w-full bg-black object-cover brightness-[0.55]'
+                  : 'h-full w-full object-cover object-[center_20%] brightness-[0.55]'
+              }
+            >
+              <source src={videoUrl} type="video/mp4" />
+            </video>
+          ) : imgUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={imgUrl}
               alt={slide.videoPoster?.alt ?? 'Kafui Dey'}
               className={
                 isMobile
-                  ? 'h-full w-full object-cover'
-                  : 'h-full w-full object-cover object-[center_20%]'
+                  ? 'h-full w-full object-cover brightness-[0.55]'
+                  : 'h-full w-full object-cover object-[center_20%] brightness-[0.55]'
               }
             />
           ) : (
             <div className="h-full w-full bg-navy" />
-          )
-        )
+          )}
+          <div className="absolute inset-0 bg-navy/40" aria-hidden="true" />
+        </>
       ) : imgUrl ? (
         <CmsImage
           src={imgUrl}
