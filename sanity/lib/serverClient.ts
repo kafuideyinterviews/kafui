@@ -37,7 +37,7 @@ export async function sanityFetch<T>({
   const isDraft = draft.isEnabled && Boolean(process.env.SANITY_API_TOKEN)
 
   // Draft Mode and local dev always hit live Sanity.
-  // Production caches briefly, or until revalidateTag() after a Studio publish.
+  // Production caches until revalidateTag() after a Studio publish.
   if (isDraft || process.env.NODE_ENV === 'development') {
     const c = isDraft ? previewClient : client
     return c.fetch<T>(query, params, { cache: 'no-store' })
@@ -51,10 +51,11 @@ export async function sanityFetch<T>({
     useCdn: false,
   })
 
+  // Tag-only Data Cache: no timer writes. revalidateTag() after publish
+  // is what refreshes. Fall back to the 24h page TTL if a caller omits tags.
   return live.fetch<T>(query, params, {
-    next: {
-      revalidate: PAGE_REVALIDATE_SECONDS,
-      tags,
-    },
+    next: tags?.length
+      ? { tags }
+      : { revalidate: PAGE_REVALIDATE_SECONDS },
   })
 }

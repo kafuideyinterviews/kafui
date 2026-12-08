@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
 }
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 const CATEGORY_ORDER = [
   'General', 'Politics', 'Entertainment', 'Business', 'Culture',

@@ -1,11 +1,11 @@
 /**
  * Shared cache tags for Sanity-backed pages.
  *
- * 1-hour ISR safety net. Studio publish calls revalidateTag() immediately,
- * so editors do not wait. A short timer was rebuilding crawled pages all day
- * and spiking Hobby ISR Writes.
+ * 24-hour ISR safety net only. Studio publish (and the Sanity webhook)
+ * call revalidateTag() immediately, so editors do not wait. Hourly
+ * rebuilds were still ~6–7k write units/day on Hobby.
  */
-export const PAGE_REVALIDATE_SECONDS = 3600
+export const PAGE_REVALIDATE_SECONDS = 86400
 
 export const cacheTag = {
   interviews:    'interviews',
